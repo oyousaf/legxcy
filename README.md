@@ -25,7 +25,7 @@ Focused on clean UX, scalable architecture, and real-world commerce flows.
 - ⚡ **Vite**
 - 💨 **Tailwind CSS**
 - 🧠 **Zustand** (state management)
-- 🎬 **Framer Motion**
+- 🎬 **Motion**
 
 ### Backend
 
