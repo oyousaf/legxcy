@@ -1,6 +1,6 @@
 const SITE_NAME = "Legxcy";
 const SITE_URL = "https://legxcy.uk";
-const DEFAULT_IMAGE = `${SITE_URL}/hero.webp`;
+const DEFAULT_IMAGE = `${SITE_URL}/og.jpg`;
 
 // React 19 hoists <title>, <meta> and <link> rendered anywhere into <head>.
 export default function Seo({
@@ -20,7 +20,7 @@ export default function Seo({
       <title>{fullTitle}</title>
       <meta name="description" content={description} />
       <link rel="canonical" href={url} />
-      <meta name="robots" content={noindex ? "noindex, nofollow" : "index, follow"} />
+      {noindex && <meta name="robots" content="noindex, nofollow" />}
       <meta property="og:url" content={url} />
       <meta property="og:title" content={fullTitle} />
       <meta property="og:description" content={description} />

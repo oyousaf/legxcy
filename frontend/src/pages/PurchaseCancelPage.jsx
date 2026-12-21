@@ -1,53 +1,22 @@
-import { FiXCircle } from "react-icons/fi";
-import { FaArrowLeft } from "react-icons/fa6";
-import { motion } from "motion/react";
 import { Link } from "react-router";
+import { button, eyebrow } from "../lib/ui";
 import Seo from "../components/Seo";
 
-const PurchaseCancelPage = () => {
+export default function PurchaseCancelPage() {
   return (
-    <div className="min-h-screen flex items-center justify-center px-4">
-      <Seo
-        title="Order Cancelled"
-        description="Your Legxcy checkout was cancelled — no charges were made."
-        path="/purchase-cancel"
-        noindex
-      />
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="max-w-md w-full bg-gray-800 rounded-lg shadow-xl overflow-hidden relative z-10"
-      >
-        <div className="p-6 sm:p-8">
-          <div className="flex justify-center">
-            <FiXCircle className="text-red-500 w-16 h-16 mb-4" />
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-center text-red-500 mb-2 font-display">
-            Purchase Cancelled
-          </h1>
-          <p className="text-gray-300 text-center mb-6">
-            Your order has been cancelled. No charges have been made.
-          </p>
-          <div className="bg-gray-700 rounded-lg p-4 mb-6">
-            <p className="text-sm text-gray-400 text-center">
-              If you encountered any issues during the checkout process, please
-              don&apos;t hesitate to contact our support team.
-            </p>
-          </div>
-          <div className="space-y-4">
-            <Link
-              to={"/"}
-              className="w-full bg-gray-700 hover:bg-gray-600 text-gray-300 font-bold py-2 px-4 rounded-lg transition duration-300 flex items-center justify-center"
-            >
-              <FaArrowLeft className="mr-2" size={18} />
-              Return to Shop
-            </Link>
-          </div>
-        </div>
-      </motion.div>
-    </div>
+    <section className="mx-auto flex min-h-[75vh] max-w-360 flex-col justify-center px-4 py-20 sm:px-8">
+      <Seo title="Checkout cancelled" description="Your checkout was cancelled. No payment was taken." path="/purchase-cancel" noindex />
+      <p className={eyebrow}>Checkout cancelled</p>
+      <h1 className="display mt-4 text-[clamp(3rem,8vw,7rem)]">
+        Pulled
+        <br />
+        <span className="text-volt">over.</span>
+      </h1>
+      <p className="mt-6 max-w-md text-lg text-bone/70">No payment was taken. Your bikes are still in your cart whenever you&rsquo;re ready.</p>
+      <div className="mt-10 flex flex-wrap gap-3">
+        <Link to="/cart" className={button.primary}>Back to cart</Link>
+        <Link to="/category/all" className={button.secondary}>Keep browsing</Link>
+      </div>
+    </section>
   );
-};
-
-export default PurchaseCancelPage;
+}

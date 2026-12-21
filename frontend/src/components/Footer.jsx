@@ -1,106 +1,74 @@
 import { Link } from "react-router";
-import { motion } from "motion/react";
 
 const year = new Date().getFullYear();
 
-const shopLinks = [
-  { label: "Hub-Drive Motor", to: "/category/hub" },
-  { label: "Mid-Drive Motor", to: "/category/mid" },
-];
-
-const accountLinks = [
-  { label: "Login", to: "/login" },
-  { label: "Sign Up", to: "/signup" },
-  { label: "Cart", to: "/cart" },
+const columns = [
+  {
+    title: "Machines",
+    links: [
+      { to: "/category/all", label: "All machines" },
+      { to: "/category/mid", label: "Mid drive" },
+      { to: "/category/hub", label: "Hub drive" },
+    ],
+  },
+  {
+    title: "Account",
+    links: [
+      { to: "/login", label: "Log in" },
+      { to: "/signup", label: "Create account" },
+      { to: "/cart", label: "Cart" },
+    ],
+  },
 ];
 
 export default function Footer() {
   return (
-    <footer className="relative z-10 border-t border-emerald-800 bg-[#003632]/80 backdrop-blur-xl">
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-10 sm:grid-cols-3">
-          {/* BRAND */}
-          <div>
-            <Link to="/" className="inline-flex items-center">
-              <img
-                src="/logo.png"
-                alt="Legxcy"
-                width={100}
-                height={40}
-                loading="lazy"
-                className="select-none"
-              />
-            </Link>
-            <p className="mt-4 max-w-xs text-sm text-emerald-200">
-              High-performance electric bikes engineered for adventure
-              riding and everyday urban commuting.
-            </p>
-          </div>
-
-          {/* SHOP */}
-          <nav aria-label="Shop">
-            <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-emerald-400">
-              Shop
-            </h2>
-            <ul className="space-y-2">
-              {shopLinks.map((link) => (
-                <li key={link.to}>
-                  <Link
-                    to={link.to}
-                    className="text-sm text-emerald-200 transition hover:text-emerald-400"
-                  >
-                    {link.label}
+    <footer className="border-t border-ink-line bg-ink-deep">
+      <div className="mx-auto grid max-w-360 gap-12 px-4 pt-16 pb-10 sm:px-8 md:grid-cols-[2fr_1fr_1fr]">
+        <div>
+          <p className="display text-4xl text-bone sm:text-5xl">
+            Ride
+            <br />
+            <span className="text-volt">quiet.</span>
+          </p>
+          <p className="mt-5 max-w-sm text-sm text-bone/65">
+            Electric dirt bikes, pit bikes and e-motos. Off-road machines, priced in pounds.
+          </p>
+        </div>
+        {columns.map((col) => (
+          <nav key={col.title} aria-label={col.title}>
+            <h2 className="mb-4 font-mono text-xs tracking-[0.18em] text-bone/50 uppercase">{col.title}</h2>
+            <ul className="space-y-1">
+              {col.links.map((l) => (
+                <li key={l.to}>
+                  <Link to={l.to} className="inline-flex min-h-9 items-center text-bone/85 transition-colors hover:text-volt">
+                    {l.label}
                   </Link>
                 </li>
               ))}
             </ul>
           </nav>
+        ))}
+      </div>
 
-          {/* ACCOUNT */}
-          <nav aria-label="Account">
-            <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-emerald-400">
-              Account
-            </h2>
-            <ul className="space-y-2">
-              {accountLinks.map((link) => (
-                <li key={link.to}>
-                  <Link
-                    to={link.to}
-                    className="text-sm text-emerald-200 transition hover:text-emerald-400"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        </div>
-
-        <div className="mt-10 border-t border-emerald-800 pt-6 text-center text-xs text-emerald-400">
-          &copy; {year} Legxcy. All rights reserved.
-        </div>
-
-        <div className="mt-3 flex items-center justify-center gap-1.5 text-xs text-emerald-400">
-          <span>Built with</span>
-          <motion.span
-            aria-hidden="true"
-            className="inline-block leading-none"
-            animate={{ rotate: -360 }}
-            transition={{ repeat: Infinity, duration: 7, ease: "linear" }}
-          >
-            💚
-          </motion.span>
-          <span>
+      <div className="border-t border-ink-line">
+        <div className="mx-auto flex max-w-360 flex-col gap-3 px-4 py-6 font-mono text-xs text-bone/55 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+          <p>&copy; {year} Legxcy. All rights reserved.</p>
+          <p>
+            Built with{" "}
+            <span className="inline-block motion-safe:animate-heartbeat" role="img" aria-label="love">
+              💚
+            </span>{" "}
             by{" "}
             <a
               href="https://legxcysol.dev"
               target="_blank"
               rel="noopener noreferrer"
-              className="font-medium text-emerald-200 transition hover:text-emerald-400"
+              className="text-bone/85 underline decoration-volt/60 underline-offset-4 transition-colors hover:text-volt"
             >
               Legxcy Solutions
             </a>
-          </span>
+          </p>
         </div>
       </div>
     </footer>

@@ -1,238 +1,136 @@
 import { create } from "zustand";
-import { supabase } from "../lib/supabase";
 import { toast } from "react-hot-toast";
+import { supabase } from "../lib/supabase";
 import { useUserStore } from "./useUserStore";
+
+const currentUser = () => useUserStore.getState().user;
+
+const totals = (cart, coupon) => {
+  const subtotal = cart.reduce((sum, item) => sum + (item.price ?? 0) * (item.quantity ?? 1), 0);
+  const discount = coupon?.discountPercentage ? subtotal * (coupon.discountPercentage / 100) : 0;
+  return { subtotal, total: subtotal - discount };
+};
 
 export const useCartStore = create((set, get) => ({
   cart: [],
   coupon: null,
-  total: 0,
   subtotal: 0,
-  isCouponApplied: false,
+  total: 0,
   loading: false,
 
-  // Fetch the currently applied coupon for the user
-  getMyCoupon: async () => {
-    set({ loading: true });
-    try {
-      const { user } = useUserStore.getState();
-      if (!user) return;
-      const { data, error } = await supabase
-        .from("coupons")
-        .select("*")
-        .eq("userId", user.id)
-        .maybeSingle();
-      if (error) throw error;
-      set({ coupon: data || null, isCouponApplied: !!data });
-    } catch {
-      set({ coupon: null, isCouponApplied: false });
-    } finally {
-      set({ loading: false });
-    }
-  },
+  setCart: (cart) => set({ cart, ...totals(cart, get().coupon) }),
+  setCoupon: (coupon) => set({ coupon, ...totals(get().cart, coupon) }),
 
-  // Apply a coupon by code, unique per user
-  applyCoupon: async (code) => {
-    set({ loading: true });
-    try {
-      const { data: coupon, error } = await supabase
-        .from("coupons")
-        .select("*")
-        .eq("code", code)
-        .eq("isActive", true)
-        .single();
-      if (error || !coupon) throw new Error("Invalid or inactive coupon");
-      const { user } = useUserStore.getState();
-      if (!user) throw new Error("User not logged in");
-
-      // Remove previous coupon
-      await supabase
-        .from("coupons")
-        .update({ userId: null })
-        .eq("userId", user.id);
-
-      // Assign coupon to user
-      const { error: updateError } = await supabase
-        .from("coupons")
-        .update({ userId: user.id })
-        .eq("id", coupon.id);
-      if (updateError) throw updateError;
-
-      set({ coupon, isCouponApplied: true });
-      get().calculateTotals();
-      toast.success("Coupon applied successfully");
-    } catch (error) {
-      set({ coupon: null, isCouponApplied: false });
-      toast.error(error.message || "Failed to apply coupon");
-    } finally {
-      set({ loading: false });
-    }
-  },
-
-  // Remove the applied coupon
-  removeCoupon: async () => {
-    set({ loading: true });
-    try {
-      const { user } = useUserStore.getState();
-      if (user) {
-        await supabase
-          .from("coupons")
-          .update({ userId: null })
-          .eq("userId", user.id);
-      }
-      set({ coupon: null, isCouponApplied: false });
-      get().calculateTotals();
-      toast.success("Coupon removed");
-    } catch (error) {
-      toast.error(error.message || "Failed to remove coupon");
-    } finally {
-      set({ loading: false });
-    }
-  },
-
-  // Fetch cart items for the logged-in user
   getCartItems: async () => {
+    const user = currentUser();
+    if (!user) return get().setCart([]);
     set({ loading: true });
-    try {
-      const { user } = useUserStore.getState();
-      if (!user) {
-        set({ cart: [] });
-        return;
-      }
-      const { data, error } = await supabase
-        .from("cart_items")
-        .select("*, product:productId(*)")
-        .eq("userId", user.id);
-      if (error) throw error;
-      const cart = (data || []).map((item) => ({
-        ...item.product,
-        id: item.productId,
-        quantity: item.quantity,
-      }));
-      set({ cart });
-      get().calculateTotals();
-    } catch (error) {
-      set({ cart: [] });
-      toast.error(error.message || "Could not fetch cart");
-    } finally {
-      set({ loading: false });
-    }
+    const { data, error } = await supabase
+      .from("cart_items")
+      .select("quantity, productId, product:productId(*)")
+      .eq("userId", user.id);
+    set({ loading: false });
+    if (error) return toast.error(error.message || "Could not load your cart");
+    get().setCart(
+      (data ?? [])
+        .filter((row) => row.product)
+        .map((row) => ({ ...row.product, id: row.productId, quantity: row.quantity }))
+    );
   },
 
-  // Clear the entire cart
-  clearCart: async () => {
-    set({ loading: true });
-    try {
-      const { user } = useUserStore.getState();
-      if (user) {
-        await supabase.from("cart_items").delete().eq("userId", user.id);
-      }
-      set({ cart: [], coupon: null, total: 0, subtotal: 0 });
-    } catch (error) {
-      toast.error(error.message || "Could not clear cart");
-    } finally {
-      set({ loading: false });
-    }
-  },
-
-  // Add a product to cart (upsert or increment locally)
   addToCart: async (product) => {
-    set({ loading: true });
-    try {
-      const { user } = useUserStore.getState();
-      if (user) {
-        const { data: existing, error: fetchError } = await supabase
+    const user = currentUser();
+    if (!user) {
+      toast.error("Log in to add bikes to your cart", { id: "login" });
+      return;
+    }
+    const existing = get().cart.find((item) => item.id === product.id);
+    const { error } = existing
+      ? await supabase
           .from("cart_items")
-          .select("id, quantity")
+          .update({ quantity: existing.quantity + 1 })
           .eq("userId", user.id)
           .eq("productId", product.id)
-          .maybeSingle();
-
-        if (fetchError && fetchError.code !== "PGRST116") throw fetchError;
-
-        if (existing) {
-          const { error } = await supabase
-            .from("cart_items")
-            .update({ quantity: existing.quantity + 1 })
-            .eq("id", existing.id);
-          if (error) throw error;
-        } else {
-          const { error } = await supabase.from("cart_items").insert({
-            userId: user.id,
-            productId: product.id,
-            quantity: 1,
-          });
-          if (error) throw error;
-        }
-
-        // Refetch cart for accuracy
-        await get().getCartItems();
-        toast.success("Product added to cart");
-      }
-    } catch (error) {
-      toast.error(error.message || "Could not add to cart");
-    } finally {
-      set({ loading: false });
-    }
-  },
-
-  // Remove a product from cart
-  removeFromCart: async (productId) => {
-    set({ loading: true });
-    try {
-      const { user } = useUserStore.getState();
-      if (user) {
-        await supabase
+      : await supabase
           .from("cart_items")
-          .delete()
-          .eq("userId", user.id)
-          .eq("productId", productId);
-        // Refetch cart for accuracy
-        await get().getCartItems();
-      }
-    } catch (error) {
-      toast.error(error.message || "Could not remove from cart");
-    } finally {
-      set({ loading: false });
-    }
+          .insert({ userId: user.id, productId: product.id, quantity: 1 });
+    if (error) return toast.error(error.message || "Could not add to cart");
+    await get().getCartItems();
+    toast.success(`${product.name} added to cart`);
   },
 
-  // Update quantity for a product in the cart
   updateQuantity: async (productId, quantity) => {
-    set({ loading: true });
-    try {
-      const { user } = useUserStore.getState();
-      if (!user) return;
-      if (quantity === 0) {
-        await get().removeFromCart(productId);
-        return;
-      }
-      await supabase
-        .from("cart_items")
-        .update({ quantity })
-        .eq("userId", user.id)
-        .eq("productId", productId);
-      // Refetch cart for accuracy
-      await get().getCartItems();
-    } catch (error) {
+    const user = currentUser();
+    if (!user) return;
+    if (quantity < 1) return get().removeFromCart(productId);
+    const previous = get().cart;
+    get().setCart(previous.map((item) => (item.id === productId ? { ...item, quantity } : item)));
+    const { error } = await supabase
+      .from("cart_items")
+      .update({ quantity })
+      .eq("userId", user.id)
+      .eq("productId", productId);
+    if (error) {
+      get().setCart(previous);
       toast.error(error.message || "Could not update quantity");
-    } finally {
-      set({ loading: false });
     }
   },
 
-  // Calculate subtotal and total with coupon if any
-  calculateTotals: () => {
-    const { cart, coupon } = get();
-    const subtotal = cart.reduce(
-      (sum, item) => sum + (item.price ?? 0) * (item.quantity ?? 1),
-      0
-    );
-    let total = subtotal;
-    if (coupon && coupon.discountPercentage) {
-      const discount = subtotal * (coupon.discountPercentage / 100);
-      total = subtotal - discount;
+  removeFromCart: async (productId) => {
+    const user = currentUser();
+    if (!user) return;
+    const previous = get().cart;
+    get().setCart(previous.filter((item) => item.id !== productId));
+    const { error } = await supabase
+      .from("cart_items")
+      .delete()
+      .eq("userId", user.id)
+      .eq("productId", productId);
+    if (error) {
+      get().setCart(previous);
+      toast.error(error.message || "Could not remove that bike");
     }
-    set({ subtotal, total });
+  },
+
+  clearCart: async () => {
+    const user = currentUser();
+    if (user) await supabase.from("cart_items").delete().eq("userId", user.id);
+    set({ cart: [], coupon: null, subtotal: 0, total: 0 });
+  },
+
+  // Coupons are claimed per user: the coupon row's userId marks who holds it.
+  getMyCoupon: async () => {
+    const user = currentUser();
+    if (!user) return;
+    const { data } = await supabase
+      .from("coupons")
+      .select("*")
+      .eq("userId", user.id)
+      .eq("isActive", true)
+      .maybeSingle();
+    get().setCoupon(data ?? null);
+  },
+
+  applyCoupon: async (code) => {
+    const user = currentUser();
+    if (!user) return;
+    const { data: coupon } = await supabase
+      .from("coupons")
+      .select("*")
+      .eq("code", code)
+      .eq("isActive", true)
+      .maybeSingle();
+    if (!coupon) return toast.error("That code isn't valid");
+    await supabase.from("coupons").update({ userId: null }).eq("userId", user.id);
+    const { error } = await supabase.from("coupons").update({ userId: user.id }).eq("id", coupon.id);
+    if (error) return toast.error(error.message || "Could not apply that code");
+    get().setCoupon(coupon);
+    toast.success(`${coupon.discountPercentage}% off applied`);
+  },
+
+  removeCoupon: async () => {
+    const user = currentUser();
+    if (user) await supabase.from("coupons").update({ userId: null }).eq("userId", user.id);
+    get().setCoupon(null);
   },
 }));

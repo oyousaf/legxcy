@@ -2,147 +2,90 @@ import { create } from "zustand";
 import toast from "react-hot-toast";
 import { supabase } from "../lib/supabase";
 
-const getErrorMsg = (error) =>
+const errorMessage = (error) =>
   error?.message || error?.description || "Something went wrong";
 
+// The catalogue is small, so it's loaded once and every page derives its view
+// (featured, by drive type, single bike, recommendations) from this one list.
 export const useProductStore = create((set, get) => ({
   products: [],
-  loading: false,
+  status: "idle", // idle | loading | ready | error
+  saving: false,
 
-  setProducts: (products) => set({ products }),
-  resetProducts: () => set({ products: [] }),
+  fetchProducts: async ({ force = false } = {}) => {
+    const { status } = get();
+    if (!force && (status === "loading" || status === "ready")) return;
+    set({ status: "loading" });
+    const { data, error } = await supabase
+      .from("products")
+      .select("*")
+      .order("createdAt", { ascending: false });
+    if (error) {
+      set({ status: "error" });
+      toast.error(errorMessage(error));
+      return;
+    }
+    set({ products: data ?? [], status: "ready" });
+  },
 
-  // CREATE PRODUCT (Admin)
-  addProduct: async (productData) => {
-    set({ loading: true });
+  // Admin mutations. Each resolves true on success so forms can reset.
+  addProduct: async (product) => {
+    set({ saving: true });
     try {
-      let imageUrl = productData.image;
-
-      // Only upload if image is a new data URL (not an existing HTTP/HTTPS url)
-      if (imageUrl && imageUrl.startsWith("data:")) {
-        const { uploadImageToSupabase } = await import(
-          "../lib/supabaseStorage"
-        );
-        const { publicUrl, error } = await uploadImageToSupabase(imageUrl);
-        if (error) throw new Error("Image upload failed");
-        imageUrl = publicUrl;
-      }
-
+      const image = await uploadIfNew(product.image);
+      const now = new Date().toISOString();
       const { error } = await supabase
         .from("products")
-        .insert([{ ...productData, image: imageUrl }])
-        .select("*")
-        .single();
-
+        .insert([{ ...product, image, createdAt: now, updatedAt: now }]);
       if (error) throw error;
-      await get().fetchAllProducts();
-    } catch (error) {
-      toast.error(error?.message || "Error creating product");
-    } finally {
-      set({ loading: false });
-    }
-  },
-
-  // UPDATE PRODUCT (Admin)
-  updateProduct: async (productId, updateFields) => {
-    set({ loading: true });
-    try {
-      const { error } = await supabase
-        .from("products")
-        .update(updateFields)
-        .eq("id", productId);
-
-      if (error) throw error;
-      await get().fetchAllProducts();
-    } catch (error) {
-      toast.error(getErrorMsg(error));
-    } finally {
-      set({ loading: false });
-    }
-  },
-
-  // FETCH ALL PRODUCTS
-  fetchAllProducts: async () => {
-    set({ loading: true });
-    try {
-      const { data, error } = await supabase.from("products").select("*");
-      if (error) throw error;
-      set({ products: data });
-    } catch (error) {
-      toast.error(getErrorMsg(error));
-    } finally {
-      set({ loading: false });
-    }
-  },
-
-  // FETCH PRODUCTS BY CATEGORY
-  fetchProductsByCategory: async (category) => {
-    set({ loading: true });
-    try {
-      const { data, error } = await supabase
-        .from("products")
-        .select("*")
-        .eq("category", category);
-      if (error) throw error;
-      set({ products: data });
-    } catch (error) {
-      toast.error(getErrorMsg(error));
-    } finally {
-      set({ loading: false });
-    }
-  },
-
-  // DELETE PRODUCT (Admin)
-  deleteProduct: async (productId) => {
-    set({ loading: true });
-    try {
-      const { error } = await supabase
-        .from("products")
-        .delete()
-        .eq("id", productId);
-      if (error) throw error;
-      await get().fetchAllProducts();
-    } catch (error) {
-      toast.error(getErrorMsg(error));
-    } finally {
-      set({ loading: false });
-    }
-  },
-
-  // TOGGLE FEATURED (Admin)
-  toggleFeaturedProduct: async (productId, newValue) => {
-    set({ loading: true });
-    try {
-      const { error } = await supabase
-        .from("products")
-        .update({ isFeatured: newValue })
-        .eq("id", productId);
-
-      if (error) throw error;
-      toast.success("Product updated!");
+      await get().fetchProducts({ force: true });
+      toast.success("Bike added");
       return true;
     } catch (error) {
-      toast.error(getErrorMsg(error));
+      toast.error(errorMessage(error));
       return false;
     } finally {
-      set({ loading: false });
+      set({ saving: false });
     }
   },
 
-  // FETCH FEATURED PRODUCTS ONLY
-  fetchFeaturedProducts: async () => {
-    set({ loading: true });
+  updateProduct: async (id, fields) => {
+    set({ saving: true });
+    const previous = get().products;
     try {
-      const { data, error } = await supabase
-        .from("products")
-        .select("*")
-        .eq("isFeatured", true);
+      const image = await uploadIfNew(fields.image);
+      const update = { ...fields, ...(image && { image }), updatedAt: new Date().toISOString() };
+      set({ products: previous.map((p) => (p.id === id ? { ...p, ...update } : p)) });
+      const { error } = await supabase.from("products").update(update).eq("id", id);
       if (error) throw error;
-      set({ products: data });
+      return true;
     } catch (error) {
-      toast.error(getErrorMsg(error));
+      set({ products: previous });
+      toast.error(errorMessage(error));
+      return false;
     } finally {
-      set({ loading: false });
+      set({ saving: false });
     }
   },
+
+  deleteProduct: async (id) => {
+    const previous = get().products;
+    set({ products: previous.filter((p) => p.id !== id) });
+    const { error } = await supabase.from("products").delete().eq("id", id);
+    if (error) {
+      set({ products: previous });
+      toast.error(errorMessage(error));
+      return false;
+    }
+    toast.success("Bike removed");
+    return true;
+  },
 }));
+
+async function uploadIfNew(image) {
+  if (!(image instanceof File)) return typeof image === "string" ? image : undefined;
+  const { uploadImageToSupabase } = await import("../lib/supabaseStorage");
+  const { publicUrl, error } = await uploadImageToSupabase(image);
+  if (error) throw new Error("Image upload failed");
+  return publicUrl;
+}

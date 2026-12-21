@@ -1,179 +1,248 @@
-import { useCallback, useEffect } from "react";
-import { motion, useReducedMotion } from "motion/react";
-import { LuArrowRight, LuZap } from "react-icons/lu";
+import { useMemo, useState } from "react";
 import { Link } from "react-router";
-import CategoryItem from "../components/CategoryItem";
-import FeaturedProducts from "../components/FeaturedProducts";
-import Seo from "../components/Seo";
+import { AnimatePresence, motion } from "motion/react";
+import { LuArrowRight, LuArrowUpRight } from "react-icons/lu";
+import { DRIVES, MAX_KW, formatPrice, parseBike, sortBikes } from "../lib/bike";
+import { button, eyebrow } from "../lib/ui";
 import { useProductStore } from "../stores/useProductStore";
+import BikeStage from "../components/BikeStage";
+import BikeCard from "../components/BikeCard";
+import DriveDiagram from "../components/DriveDiagram";
+import Seo from "../components/Seo";
 
-const categories = [
-  { href: "/hub", name: "Hub-Drive Motor", imageUrl: "/hub.webp" },
-  { href: "/mid", name: "Mid-Drive Motor", imageUrl: "/mid.webp" },
-];
-
-const fadeInUp = {
-  hidden: { opacity: 0, y: 32 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.6, ease: "easeOut" },
-  },
-};
+const pad = (n) => String(n).padStart(2, "0");
 
 export default function HomePage() {
-  const { fetchFeaturedProducts, products, loading } = useProductStore();
-
-  useEffect(() => {
-    fetchFeaturedProducts();
-  }, [fetchFeaturedProducts]);
-
-  const heroProduct = products
-    .filter((p) => p.isFeatured)
-    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))[0];
-
-  const prefersReducedMotion = useReducedMotion();
-
-  const scrollToFeatured = useCallback(
-    (e) => {
-      e.preventDefault();
-      document.getElementById("featured")?.scrollIntoView({
-        behavior: prefersReducedMotion ? "auto" : "smooth",
-        block: "start",
-      });
-    },
-    [prefersReducedMotion],
-  );
+  const { products, status } = useProductStore();
+  const featured = useMemo(() => sortBikes(products.filter((p) => p.isFeatured), "power").slice(0, 8), [products]);
+  const ladder = useMemo(() => sortBikes(products.filter((p) => parseBike(p.name).kw), "power").slice(0, 8), [products]);
+  const latest = useMemo(() => sortBikes(products, "newest").slice(0, 4), [products]);
 
   return (
-    <section className="relative min-h-screen overflow-x-hidden bg-linear-to-b from-[#003632] via-emerald-900 to-emerald-800">
+    <>
       <Seo
-        description="Shop Legxcy high-performance electric bikes — hub-drive and mid-drive e-bikes engineered for adventure trails and everyday urban commuting. Eco-friendly, powerful, built to last."
+        description="Electric dirt bikes, pit bikes and e-motos from Sur-Ron, Talaria, E Ride Pro, Altis and more, ranked by power and priced in pounds."
         path="/"
       />
-
-      {/* HERO */}
-      <div className="relative z-10 mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:gap-8 lg:px-8 lg:py-24">
-        {/* Copy */}
-        <motion.div
-          variants={fadeInUp}
-          initial="hidden"
-          animate="visible"
-          className="text-center lg:text-left"
-        >
-          <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-4 py-1.5 text-xs font-semibold tracking-wide text-emerald-300 uppercase">
-            <LuZap className="h-3.5 w-3.5" />
-            Built for the ride ahead
-          </p>
-
-          <h1 className="font-display mb-4 text-5xl font-bold text-white sm:text-6xl lg:text-7xl">
-            Ride smarter
-            <br />
-            <span className="text-emerald-400">with Legxcy</span>
-          </h1>
-
-          <p className="mx-auto mb-8 max-w-md text-lg text-gray-300 lg:mx-0">
-            High-performance, eco-friendly e-bikes engineered for adventure
-            trails and everyday journeys.
-          </p>
-
-          <div className="flex flex-col justify-center gap-3 sm:flex-row lg:justify-start">
-            <Link
-              to="/category/hub"
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-emerald-500 px-7 py-3.5 font-semibold text-white transition hover:bg-emerald-400"
-            >
-              Shop Bikes
-              <LuArrowRight className="h-4 w-4" />
+      <Hero featured={featured} loading={status !== "ready"} />
+      {ladder.length > 0 && <PowerLadder bikes={ladder} />}
+      <Drives products={products} />
+      {latest.length > 0 && (
+        <section className="mx-auto max-w-360 px-4 py-24 sm:px-8" aria-labelledby="latest-heading">
+          <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className={eyebrow}>Just in</p>
+              <h2 id="latest-heading" className="display mt-3 text-4xl sm:text-6xl">New on the floor</h2>
+            </div>
+            <Link to="/category/all?sort=newest" className={button.secondary}>
+              Everything new <LuArrowRight aria-hidden />
             </Link>
-            <a
-              href="#featured"
-              onClick={scrollToFeatured}
-              className="inline-flex items-center justify-center gap-2 rounded-full border border-white/20 px-7 py-3.5 font-semibold text-white transition hover:border-emerald-400 hover:text-emerald-400"
-            >
-              See what&rsquo;s featured
+          </div>
+          <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+            {latest.map((p) => (
+              <BikeCard key={p.id} product={p} />
+            ))}
+          </div>
+        </section>
+      )}
+    </>
+  );
+}
+
+function Hero({ featured, loading }) {
+  const [index, setIndex] = useState(0);
+  const bike = featured[Math.min(index, featured.length - 1)];
+  const specs = bike ? parseBike(bike.name) : null;
+
+  const readout = specs && [
+    { k: "Peak power", v: specs.kw ? `${specs.kw}` : "—", u: "kW" },
+    { k: "Voltage", v: specs.volts ?? "—", u: "V" },
+    { k: "Capacity", v: specs.ah ?? "—", u: "Ah" },
+    { k: "From", v: formatPrice(bike.price), u: "" },
+  ];
+
+  return (
+    <section className="relative overflow-hidden border-b border-ink-line">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,var(--color-ink-line)_1px,transparent_1px)] bg-size-[calc(100%/12)_100%] opacity-40"
+      />
+      <div className="relative mx-auto grid max-w-360 gap-10 px-4 pt-14 pb-16 sm:px-8 lg:grid-cols-12 lg:gap-8 lg:pt-20 lg:pb-24">
+        <div className="flex flex-col justify-center lg:col-span-5">
+          <p className={eyebrow}>Electric off-road · UK prices</p>
+          <h1 className="display mt-6 text-[clamp(3.25rem,13vw,8rem)] lg:text-[min(5.6vw,6.25rem)]">
+            All torque.
+            <br />
+            <span className="text-volt">No noise.</span>
+          </h1>
+          <p className="mt-8 max-w-md text-lg text-bone/75">
+            Dirt bikes, pit bikes and e-motos from the brands moving the sport, from a 2kW first bike to
+            25kW of race-bred mid drive.
+          </p>
+          <div className="mt-10 flex flex-wrap gap-3">
+            <Link to="/category/all" className={button.primary}>
+              Browse the machines <LuArrowRight aria-hidden />
+            </Link>
+            <a href="#drives" className={button.secondary}>
+              Hub or mid drive?
             </a>
           </div>
-        </motion.div>
+        </div>
 
-        {/* Visual */}
-        <motion.div
-          variants={fadeInUp}
-          initial="hidden"
-          animate="visible"
-          transition={{ delay: 0.15 }}
-          className="relative mx-auto aspect-square w-full max-w-md lg:max-w-none"
-        >
-          <div
-            aria-hidden
-            className="absolute inset-0 rounded-full bg-emerald-400/20 blur-3xl"
-          />
-
-          {!loading && heroProduct ? (
-            <div className="relative flex h-full items-center justify-center">
-              <div className="relative h-full w-full overflow-hidden rounded-[2.5rem] border border-white/10 bg-linear-to-br from-white to-neutral-200 p-8 shadow-2xl shadow-emerald-950/40 sm:p-10">
-                <img
-                  src={heroProduct.image}
-                  alt={heroProduct.name}
-                  width={480}
-                  height={480}
-                  fetchPriority="high"
-                  className="relative z-10 h-full w-full object-contain drop-shadow-xl"
-                />
-              </div>
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.5 }}
-                className="absolute right-2 bottom-4 z-20 rounded-2xl border border-white/10 bg-emerald-950/90 px-4 py-3 backdrop-blur-md sm:right-6"
-              >
-                <p className="text-xs text-emerald-300">Featured now</p>
-                <p className="font-display text-sm font-semibold text-white">
-                  {heroProduct.name}
-                </p>
-              </motion.div>
+        <div className="lg:col-span-7">
+          <div className="border border-ink-line bg-ink-deep/60">
+            <div className="flex items-center justify-between border-b border-ink-line px-4 py-3 font-mono text-xs tracking-[0.14em] text-bone/60 uppercase">
+              <span>Featured machine</span>
+              <span className="tabular" aria-hidden>
+                {featured.length ? `${pad(index + 1)} / ${pad(featured.length)}` : "-- / --"}
+              </span>
             </div>
-          ) : (
-            <div
-              aria-hidden
-              className="h-full w-full animate-pulse rounded-3xl bg-emerald-800/40"
-            />
-          )}
-        </motion.div>
-      </div>
 
-      {/* CATEGORIES */}
-      <div className="relative z-10 mx-auto max-w-7xl px-4 pb-20 sm:px-6 lg:px-8">
-        <motion.div
-          className="grid grid-cols-1 gap-6 sm:grid-cols-2"
-          variants={fadeInUp}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-80px" }}
-        >
-          {categories.map((category) => (
-            <CategoryItem key={category.name} category={category} />
-          ))}
-        </motion.div>
-      </div>
+            <div className="relative aspect-16/11 bg-bone">
+              <AnimatePresence initial={false} mode="popLayout">
+                {bike ? (
+                  <motion.div
+                    key={bike.id}
+                    className="absolute inset-0"
+                    initial={{ opacity: 0, x: 40 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -40 }}
+                    transition={{ duration: 0.45, ease: [0.2, 0.9, 0.1, 1] }}
+                  >
+                    <BikeStage src={bike.image} alt={bike.name} priority className="size-full" />
+                  </motion.div>
+                ) : (
+                  <div className="absolute inset-0 animate-pulse bg-bone-dim" aria-hidden />
+                )}
+              </AnimatePresence>
+              {bike && (
+                <Link
+                  to={`/bike/${bike.id}`}
+                  className="absolute right-3 bottom-3 flex min-h-11 items-center gap-1.5 rounded-xs bg-ink px-4 text-xs font-bold tracking-wider text-bone uppercase transition-colors hover:bg-volt hover:text-ink"
+                >
+                  View machine <LuArrowUpRight aria-hidden />
+                </Link>
+              )}
+            </div>
 
-      {/* FEATURED SECTION (ISOLATED FROM PAGE WIDTH) */}
-      <div id="featured" className="relative scroll-mt-24 overflow-x-clip">
-        {loading && (
-          <div className="flex h-96 items-center justify-center">
-            <div className="mx-auto h-64 w-full max-w-7xl animate-pulse rounded-lg bg-emerald-800" />
+            <div aria-live="polite" className="border-t border-ink-line px-4 pt-4">
+              <p className="min-h-7 text-xl font-bold [font-stretch:112%]">{specs?.model ?? (loading ? "Loading…" : "")}</p>
+            </div>
+            <dl className="grid grid-cols-2 sm:grid-cols-4">
+              {(readout ?? Array(4).fill({ k: "—", v: "—", u: "" })).map((r, i) => (
+                <div key={i} className="border-ink-line px-4 py-4 max-sm:odd:border-r sm:not-last:border-r">
+                  <dt className="font-mono text-[0.68rem] tracking-[0.16em] text-bone/50 uppercase">{r.k}</dt>
+                  <dd className="mt-1 font-mono text-2xl font-semibold tabular">
+                    {r.v}
+                    {r.u && <span className="ml-1 text-sm text-bone/50">{r.u}</span>}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+
+            {featured.length > 1 && (
+              <div className="grid grid-cols-4 border-t border-ink-line sm:flex" role="group" aria-label="Choose a featured machine">
+                {featured.map((p, i) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => setIndex(i)}
+                    aria-pressed={i === index}
+                    aria-label={parseBike(p.name).model}
+                    title={parseBike(p.name).model}
+                    className={`min-h-12 flex-1 border-ink-line font-mono text-sm tabular transition-colors max-sm:nth-[n+5]:border-t not-last:border-r ${
+                      i === index ? "bg-volt font-bold text-ink" : "text-bone/60 hover:bg-ink-raised hover:text-bone"
+                    }`}
+                  >
+                    {pad(i + 1)}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
-        )}
+        </div>
+      </div>
+    </section>
+  );
+}
 
-        {!loading && products.length > 0 && (
-          <motion.div
-            variants={fadeInUp}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-80px" }}
-          >
-            <FeaturedProducts featuredProducts={products} />
-          </motion.div>
-        )}
+function PowerLadder({ bikes }) {
+  return (
+    <section className="mx-auto max-w-360 px-4 py-24 sm:px-8" aria-labelledby="ladder-heading">
+      <div className="grid gap-6 lg:grid-cols-12">
+        <div className="lg:col-span-4">
+          <p className={eyebrow}>Power ladder</p>
+          <h2 id="ladder-heading" className="display mt-3 text-4xl sm:text-6xl">
+            Ranked
+            <br />
+            by kilowatt
+          </h2>
+          <p className="mt-6 max-w-sm text-bone/70">
+            Peak power on one scale, 0 to {MAX_KW} kW, so a pit bike and a race-bred e-moto sit side by side honestly.
+          </p>
+          <Link to="/category/all" className={`${button.secondary} mt-8`}>
+            Full line-up <LuArrowRight aria-hidden />
+          </Link>
+        </div>
+
+        <ol className="border-t border-ink-line lg:col-span-8">
+          {bikes.map((p, i) => {
+            const { model, kw } = parseBike(p.name);
+            return (
+              <li key={p.id} className="group relative grid grid-cols-[2.5rem_1fr_auto] items-center gap-x-4 gap-y-2 border-b border-ink-line py-4 sm:grid-cols-[3rem_minmax(0,16rem)_1fr_6rem]">
+                <span className="font-mono text-sm text-bone/45 tabular">{pad(i + 1)}</span>
+                <Link to={`/bike/${p.id}`} className="font-bold [font-stretch:108%] after:absolute after:inset-0 group-hover:text-volt">
+                  {model}
+                </Link>
+                <span className="font-mono text-sm tabular sm:order-last sm:text-right">{formatPrice(p.price)}</span>
+                <div className="col-span-3 flex items-center gap-3 sm:col-span-1">
+                  <span className="relative h-2 flex-1 bg-bone/10">
+                    <span
+                      className="absolute inset-y-0 left-0 origin-left bg-volt transition-transform duration-500 ease-snap group-hover:scale-x-[1.02]"
+                      style={{ width: `${(Math.min(kw, MAX_KW) / MAX_KW) * 100}%` }}
+                    />
+                  </span>
+                  <span className="w-16 text-right font-mono text-sm tabular">{kw} kW</span>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+function Drives({ products }) {
+  return (
+    <section id="drives" className="scroll-mt-20 border-y border-ink-line bg-ink-deep" aria-labelledby="drives-heading">
+      <div className="mx-auto max-w-360 px-4 py-24 sm:px-8">
+        <p className={eyebrow}>Drive types</p>
+        <h2 id="drives-heading" className="display mt-3 max-w-3xl text-4xl sm:text-6xl">
+          Where the motor sits changes everything
+        </h2>
+        <div className="mt-14 grid gap-px bg-ink-line md:grid-cols-2">
+          {Object.entries(DRIVES).map(([key, drive]) => {
+            const bikes = products.filter((p) => p.category === key);
+            const from = bikes.length ? Math.min(...bikes.map((p) => p.price)) : null;
+            return (
+              <Link key={key} to={`/category/${key}`} className="group flex flex-col bg-ink-deep p-8 transition-colors hover:bg-ink sm:p-10">
+                <div className="flex items-baseline justify-between font-mono text-xs tracking-[0.16em] text-bone/55 uppercase">
+                  <span>{bikes.length} machines</span>
+                  {from !== null && <span>From {formatPrice(from)}</span>}
+                </div>
+                <div className="my-8 max-w-sm self-center text-bone">
+                  <DriveDiagram drive={key} />
+                </div>
+                <h3 className="display flex items-center justify-between text-3xl sm:text-4xl">
+                  {drive.label}
+                  <LuArrowRight className="transition-transform duration-300 group-hover:translate-x-1 group-hover:text-volt" aria-hidden />
+                </h3>
+                <p className="mt-4 max-w-md text-bone/70">{drive.blurb}</p>
+              </Link>
+            );
+          })}
+        </div>
       </div>
     </section>
   );

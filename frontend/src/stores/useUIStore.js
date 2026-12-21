@@ -1,30 +1,20 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
+export const SORTS = [
+  { value: "power", label: "Most powerful" },
+  { value: "price-asc", label: "Price, low to high" },
+  { value: "price-desc", label: "Price, high to low" },
+  { value: "newest", label: "Newest" },
+  { value: "az", label: "Name, A to Z" },
+];
+
 export const useUIStore = create(
   persist(
     (set) => ({
-      // GLOBAL SORT
-      sort: "newest",
-
-      // GLOBAL FILTER (for admin page)
-      filter: "",
-
-      // GLOBAL SEARCH (for admin page)
-      search: "",
-
-      // MUTATORS
-      setSort: (value) => set({ sort: value }),
-      setFilter: (value) => set({ filter: value }),
-      setSearch: (value) => set({ search: value }),
-
-      // RESETTERS
-      resetFilters: () => set({ filter: "" }),
-      resetSort: () => set({ sort: "newest" }),
-      resetSearch: () => set({ search: "" }),
+      sort: "power",
+      setSort: (sort) => set({ sort }),
     }),
-    {
-      name: "ui-store",
-    }
+    { name: "legxcy-ui", version: 2 }
   )
 );

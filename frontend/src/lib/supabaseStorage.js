@@ -1,46 +1,18 @@
 import { supabase } from "./supabase";
 
-export const uploadImageToSupabase = async (image) => {
+const BUCKET = "product-images";
+
+export async function uploadImageToSupabase(file) {
   try {
-    // Generate a unique file name with the correct extension
-    let fileName = `${crypto.randomUUID()}.jpg`;
-    let fileData;
-    let contentType = "image/jpeg";
-
-    if (typeof image !== "string" && image instanceof File) {
-      fileData = image;
-      if (image.type) contentType = image.type;
-      if (image.name && image.name.includes(".")) {
-        fileName = `${crypto.randomUUID()}${image.name.slice(
-          image.name.lastIndexOf(".")
-        )}`;
-      }
-    } else if (typeof image === "string" && image.startsWith("data:")) {
-      const matches = image.match(/^data:(.+);base64,(.*)$/);
-      if (!matches) throw new Error("Invalid base64 image data");
-      contentType = matches[1];
-      const base64 = matches[2];
-      fileData = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
-      if (contentType && contentType.includes("/")) {
-        const ext = contentType.split("/")[1];
-        fileName = `${crypto.randomUUID()}.${ext}`;
-      }
-    } else {
-      throw new Error("Unsupported image format");
-    }
-
+    const ext = file.name?.includes(".") ? file.name.slice(file.name.lastIndexOf(".")) : "";
+    const path = `${crypto.randomUUID()}${ext.toLowerCase()}`;
     const { error } = await supabase.storage
-      .from("product-images")
-      .upload(fileName, fileData, { contentType, upsert: true });
-
+      .from(BUCKET)
+      .upload(path, file, { contentType: file.type || "image/jpeg" });
     if (error) return { error };
-
-    const { data: publicData } = supabase.storage
-      .from("product-images")
-      .getPublicUrl(fileName);
-
-    return { publicUrl: publicData?.publicUrl, path: fileName };
+    const { data } = supabase.storage.from(BUCKET).getPublicUrl(path);
+    return { publicUrl: data.publicUrl };
   } catch (error) {
     return { error };
   }
-};
+}

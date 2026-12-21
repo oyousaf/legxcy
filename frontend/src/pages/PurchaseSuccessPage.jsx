@@ -1,163 +1,99 @@
-import { FaArrowRight } from "react-icons/fa6";
-import { FaCheckCircle } from "react-icons/fa";
-import { PiHandHeartBold } from "react-icons/pi";
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
-import { useCartStore } from "../stores/useCartStore";
+import { motion } from "motion/react";
 import { supabase } from "../lib/supabase";
-import Confetti from "react-confetti";
+import { button, eyebrow } from "../lib/ui";
+import { useCartStore } from "../stores/useCartStore";
 import Seo from "../components/Seo";
 
-const PurchaseSuccessPage = () => {
-  const [sessionId] = useState(() =>
-    new URLSearchParams(window.location.search).get("session_id")
-  );
-  const [isProcessing, setIsProcessing] = useState(!!sessionId);
-  const [error, setError] = useState(
-    sessionId ? null : "No session ID found in the URL"
-  );
-  const { clearCart } = useCartStore();
-  const [dimensions, setDimensions] = useState({
-    width: window.innerWidth,
-    height: window.innerHeight,
-  });
-  const [orderNumber, setOrderNumber] = useState(null);
+export default function PurchaseSuccessPage() {
+  const clearCart = useCartStore((s) => s.clearCart);
+  const [sessionId] = useState(() => new URLSearchParams(window.location.search).get("session_id"));
+  const [state, setState] = useState(sessionId ? { status: "processing" } : { status: "error", message: "No checkout session was found." });
 
   useEffect(() => {
-    const handleResize = () =>
-      setDimensions({ width: window.innerWidth, height: window.innerHeight });
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
-
-  useEffect(() => {
-    const fetchOrder = async (sessionId) => {
+    if (!sessionId) return;
+    let cancelled = false;
+    (async () => {
       try {
-        // Get the current Supabase session for the access token
-        const {
-          data: { session },
-        } = await supabase.auth.getSession();
-        const token = session?.access_token;
-
+        const { data: { session } } = await supabase.auth.getSession();
         const res = await fetch("/api/payments/checkout-success", {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            ...(token && { Authorization: `Bearer ${token}` }),
-          },
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${session?.access_token}` },
           body: JSON.stringify({ sessionId }),
         });
         const data = await res.json();
-        if (!res.ok || !data.success) {
-          throw new Error(data.message || "Checkout processing failed");
-        }
-        clearCart();
-        setOrderNumber(data.orderId || null);
-      } catch (err) {
-        setError(err.message || "Checkout processing failed");
-      } finally {
-        setIsProcessing(false);
+        if (!res.ok || !data.success) throw new Error(data.message || data.error || "We couldn't confirm that payment.");
+        await clearCart();
+        if (!cancelled) setState({ status: "done", orderId: data.orderId });
+      } catch (error) {
+        if (!cancelled) setState({ status: "error", message: error.message });
       }
+    })();
+    return () => {
+      cancelled = true;
     };
-
-    if (sessionId) fetchOrder(sessionId);
   }, [sessionId, clearCart]);
 
-  if (isProcessing)
-    return (
-      <>
-        <Seo
-          title="Order Confirmation"
-          description="Your Legxcy order is being processed."
-          path="/purchase-success"
-          noindex
-        />
-        <div className="text-white text-lg text-center">
-          Processing your order…
-        </div>
-      </>
-    );
-  if (error)
-    return (
-      <>
-        <Seo
-          title="Order Confirmation"
-          description="Your Legxcy order is being processed."
-          path="/purchase-success"
-          noindex
-        />
-        <div className="text-red-400 text-center py-10">Error: {error}</div>
-      </>
-    );
-
   return (
-    <div className="h-screen flex items-center justify-center px-4">
-      <Seo
-        title="Order Confirmed"
-        description="Thank you for your order — your Legxcy e-bike purchase was successful."
-        path="/purchase-success"
-        noindex
-      />
-      <Confetti
-        width={dimensions.width}
-        height={dimensions.height}
-        gravity={0.1}
-        style={{ zIndex: 99 }}
-        numberOfPieces={700}
-        recycle={false}
-      />
-
-      <div className="max-w-md w-full bg-gray-800 rounded-lg shadow-xl overflow-hidden relative z-10">
-        <div className="p-6 sm:p-8">
-          <div className="flex justify-center">
-            <FaCheckCircle className="text-emerald-400 w-16 h-16 mb-4" />
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-center text-emerald-400 mb-2 font-display">
-            Purchase Successful!
+    <section className="mx-auto flex min-h-[75vh] max-w-360 flex-col justify-center px-4 py-20 sm:px-8">
+      <Seo title="Order confirmation" description="Your Legxcy order." path="/purchase-success" noindex />
+      {state.status === "processing" && (
+        <>
+          <p className={eyebrow}>Confirming payment</p>
+          <h1 className="display mt-4 text-[clamp(3rem,8vw,7rem)]">Charging…</h1>
+          <ChargeBar />
+        </>
+      )}
+      {state.status === "done" && (
+        <>
+          <p className={eyebrow}>Order confirmed</p>
+          <h1 className="display mt-4 text-[clamp(3rem,8vw,7rem)]">
+            Fully
+            <br />
+            <span className="text-volt">charged.</span>
           </h1>
-
-          <p className="text-gray-300 text-center mb-2">
-            Thank you for your order. {"We're"} processing it now.
-          </p>
-          <p className="text-emerald-400 text-center text-sm mb-6">
-            Check your email for order details and updates.
-          </p>
-          <div className="bg-gray-700 rounded-lg p-4 mb-6">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-sm text-gray-400">Order number</span>
-              <span className="text-sm font-semibold text-emerald-400">
-                #{orderNumber ? orderNumber : "12345"}
-              </span>
+          <ChargeBar full />
+          <dl className="mt-10 grid max-w-lg grid-cols-2 border-y border-ink-line font-mono text-sm">
+            {state.orderId && (
+              <div className="border-r border-ink-line py-4 pr-4">
+                <dt className="text-xs tracking-wider text-bone/50 uppercase">Order</dt>
+                <dd className="mt-1">#{String(state.orderId).slice(0, 8).toUpperCase()}</dd>
+              </div>
+            )}
+            <div className="py-4 pl-4">
+              <dt className="text-xs tracking-wider text-bone/50 uppercase">Delivery</dt>
+              <dd className="mt-1">3–5 working days</dd>
             </div>
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-gray-400">Estimated delivery</span>
-              <span className="text-sm font-semibold text-emerald-400">
-                3-5 working days
-              </span>
-            </div>
-          </div>
+          </dl>
+          <p className="mt-6 max-w-md text-bone/70">A confirmation is on its way to your inbox.</p>
+          <Link to="/category/all" className={`${button.primary} mt-10 self-start`}>Keep browsing</Link>
+        </>
+      )}
+      {state.status === "error" && (
+        <>
+          <p className="font-mono text-xs tracking-[0.18em] text-signal uppercase">Something went wrong</p>
+          <h1 className="display mt-4 text-[clamp(2.5rem,6vw,5rem)]">We couldn&rsquo;t confirm that order</h1>
+          <p className="mt-6 max-w-md text-bone/70">{state.message} If you were charged, your order history will show it shortly.</p>
+          <Link to="/cart" className={`${button.secondary} mt-10 self-start`}>Back to cart</Link>
+        </>
+      )}
+    </section>
+  );
+}
 
-          <div className="space-y-4">
-            <button
-              className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-4
-             rounded-lg transition duration-300 flex items-center justify-center"
-            >
-              <PiHandHeartBold className="mr-2" size={18} />
-              Thank you for your ongoing trust!
-            </button>
-            <Link
-              to={"/"}
-              className="w-full bg-gray-700 hover:bg-gray-600 text-emerald-400 font-bold py-2 px-4 
-            rounded-lg transition duration-300 flex items-center justify-center"
-            >
-              Continue Shopping
-              <FaArrowRight className="ml-2" size={18} />
-            </Link>
-          </div>
-        </div>
-      </div>
+function ChargeBar({ full = false }) {
+  return (
+    <div className="mt-10 flex h-3 max-w-lg gap-1" aria-hidden>
+      {Array.from({ length: 12 }, (_, i) => (
+        <motion.span
+          key={i}
+          className="flex-1 bg-volt"
+          initial={{ opacity: 0.12 }}
+          animate={full ? { opacity: 1 } : { opacity: [0.12, 1, 0.12] }}
+          transition={full ? { delay: i * 0.05 } : { duration: 1.2, repeat: Infinity, delay: i * 0.08 }}
+        />
+      ))}
     </div>
   );
-};
-
-export default PurchaseSuccessPage;
+}

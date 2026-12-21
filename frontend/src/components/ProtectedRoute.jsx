@@ -1,17 +1,13 @@
 import { Navigate, useLocation } from "react-router";
 import { useUserStore } from "../stores/useUserStore";
-import LoadingSpinner from "./LoadingSpinner";
+import Loader from "./Loader";
 
-const ProtectedRoute = ({ children }) => {
-  const { user, checkingAuth } = useUserStore();
+export default function ProtectedRoute({ children, admin = false }) {
+  const { user, profile, checkingAuth } = useUserStore();
   const location = useLocation();
 
-  if (checkingAuth) {
-    return <LoadingSpinner />;
-  }
-  
-  return user ? children : <Navigate to="/login" state={{ from: location }} replace />;
-};
-
-
-export default ProtectedRoute;
+  if (checkingAuth) return <Loader />;
+  if (!user) return <Navigate to="/login" state={{ from: location }} replace />;
+  if (admin && profile?.role !== "admin") return <Navigate to="/" replace />;
+  return children;
+}
