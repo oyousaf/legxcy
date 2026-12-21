@@ -23,7 +23,7 @@ export default function BikeCard({ product, priority = false }) {
         className="aspect-4/3 transition-[filter] duration-500 group-hover:brightness-[1.03]"
       />
       <div className="flex flex-1 flex-col gap-4 p-5">
-        <h3 className="text-lg leading-tight font-bold [font-stretch:110%]">
+        <h3 className="font-display text-2xl leading-none font-extrabold tracking-wide uppercase">
           <Link viewTransition to={to} className="after:absolute after:inset-0 focus-visible:outline-hidden after:focus-visible:outline-2 after:focus-visible:outline-volt">
             {model}
           </Link>

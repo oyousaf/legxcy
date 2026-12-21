@@ -31,7 +31,7 @@ export default function AdminPage() {
     <section className="mx-auto max-w-360 px-4 pt-14 pb-20 sm:px-8">
       <Seo title="Dashboard" description="Legxcy admin dashboard." path="/secret-dashboard" noindex />
       <p className={eyebrow}>Admin</p>
-      <h1 className="display mt-4 text-[clamp(2.5rem,6vw,5rem)]">Dashboard</h1>
+      <h1 className="display mt-4 text-[clamp(3.25rem,8vw,6.5rem)]">Dashboard</h1>
 
       <div role="tablist" aria-label="Dashboard sections" className="mt-10 flex border-b border-ink-line">
         {TABS.map((t, i) => (

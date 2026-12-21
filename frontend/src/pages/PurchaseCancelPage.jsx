@@ -7,7 +7,7 @@ export default function PurchaseCancelPage() {
     <section className="mx-auto flex min-h-[75vh] max-w-360 flex-col justify-center px-4 py-20 sm:px-8">
       <Seo title="Checkout cancelled" description="Your checkout was cancelled. No payment was taken." path="/purchase-cancel" noindex />
       <p className={eyebrow}>Checkout cancelled</p>
-      <h1 className="display mt-4 text-[clamp(3rem,8vw,7rem)]">
+      <h1 className="display mt-4 text-[clamp(4rem,11vw,9.5rem)]">
         Pulled
         <br />
         <span className="text-volt">over.</span>

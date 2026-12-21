@@ -32,7 +32,7 @@ export default function HomePage() {
           <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className={eyebrow}>Just in</p>
-              <h2 id="latest-heading" className="display mt-3 text-4xl sm:text-6xl">New on the floor</h2>
+              <h2 id="latest-heading" className="display mt-3 text-5xl sm:text-8xl">New on the floor</h2>
             </div>
             <Link viewTransition to="/category/all?sort=newest" className={button.secondary}>
               Everything new <LuArrowRight aria-hidden />
@@ -70,7 +70,7 @@ function Hero({ featured, loading }) {
       <div className="relative mx-auto grid max-w-360 gap-10 px-4 pt-14 pb-16 sm:px-8 lg:grid-cols-12 lg:gap-8 lg:pt-20 lg:pb-24">
         <div className="flex flex-col justify-center lg:col-span-5">
           <p className={eyebrow}>Electric off-road · UK prices</p>
-          <h1 className="display mt-6 text-[clamp(3.25rem,13vw,8rem)] lg:text-[min(5.6vw,5rem)]">
+          <h1 className="display mt-6 text-[clamp(4rem,19vw,10rem)] lg:text-[min(8vw,7.5rem)]">
             All torque.
             <br />
             <span className="text-volt">No noise.</span>
@@ -126,7 +126,7 @@ function Hero({ featured, loading }) {
             </div>
 
             <div aria-live="polite" className="border-t border-ink-line px-4 pt-4">
-              <p className="min-h-7 text-xl font-bold [font-stretch:112%]">{specs?.model ?? (loading ? "Loading…" : "")}</p>
+              <p className="min-h-7 font-display text-2xl font-extrabold tracking-wide uppercase">{specs?.model ?? (loading ? "Loading…" : "")}</p>
             </div>
             <dl className="grid grid-cols-2 sm:grid-cols-4">
               {(readout ?? Array(4).fill({ k: "—", v: "—", u: "" })).map((r, i) => (
@@ -172,7 +172,7 @@ function PowerLadder({ bikes }) {
       <div className="grid gap-6 lg:grid-cols-12">
         <div className="lg:col-span-4">
           <p className={eyebrow}>Power ladder</p>
-          <h2 id="ladder-heading" className="display mt-3 text-[clamp(2.25rem,9vw,3.75rem)] lg:text-[min(3.6vw,3.75rem)]">
+          <h2 id="ladder-heading" className="display mt-3 text-[clamp(3rem,13vw,5.25rem)] lg:text-[min(5vw,5.25rem)]">
             Ranked
             <br />
             by kilowatt
@@ -191,7 +191,7 @@ function PowerLadder({ bikes }) {
             return (
               <li key={p.id} className="group relative grid grid-cols-[2.5rem_1fr_auto] items-center gap-x-4 gap-y-2 border-b border-ink-line py-4 sm:grid-cols-[3rem_minmax(0,16rem)_1fr_6rem]">
                 <span className="font-mono text-sm text-bone/45 tabular">{pad(i + 1)}</span>
-                <Link viewTransition to={`/bike/${p.id}`} className="font-bold [font-stretch:108%] after:absolute after:inset-0 group-hover:text-volt">
+                <Link viewTransition to={`/bike/${p.id}`} className="font-display text-lg font-extrabold tracking-wide uppercase after:absolute after:inset-0 group-hover:text-volt">
                   {model}
                 </Link>
                 <span className="font-mono text-sm tabular sm:order-last sm:text-right">{formatPrice(p.price)}</span>
@@ -218,7 +218,7 @@ function Drives({ products }) {
     <section id="drives" className="scroll-mt-20 border-y border-ink-line bg-ink-deep" aria-labelledby="drives-heading">
       <div className="mx-auto max-w-360 px-4 py-24 sm:px-8">
         <p className={eyebrow}>Drive types</p>
-        <h2 id="drives-heading" className="display mt-3 max-w-3xl text-4xl sm:text-6xl">
+        <h2 id="drives-heading" className="display mt-3 max-w-3xl text-5xl sm:text-8xl">
           Where the motor sits changes everything
         </h2>
         <div className="mt-14 grid gap-px bg-ink-line md:grid-cols-2">
@@ -234,7 +234,7 @@ function Drives({ products }) {
                 <div className="my-8 max-w-sm self-center text-bone">
                   <DriveDiagram drive={key} />
                 </div>
-                <h3 className="display flex items-center justify-between text-3xl sm:text-4xl">
+                <h3 className="display flex items-center justify-between text-4xl sm:text-6xl">
                   {drive.label}
                   <LuArrowRight className="transition-transform duration-300 group-hover:translate-x-1 group-hover:text-volt" aria-hidden />
                 </h3>

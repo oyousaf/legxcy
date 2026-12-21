@@ -31,7 +31,7 @@ export default function CartPage() {
       <Seo title="Your cart" description="Review your Legxcy cart and check out securely." path="/cart" noindex />
       <section className="mx-auto max-w-360 px-4 pt-14 pb-20 sm:px-8">
         <p className={eyebrow}>{cart.length} {cart.length === 1 ? "machine" : "machines"}</p>
-        <h1 className="display mt-4 text-[clamp(2.75rem,7vw,6rem)]">Your cart</h1>
+        <h1 className="display mt-4 text-[clamp(3.75rem,10vw,8.5rem)]">Your cart</h1>
 
         {cart.length === 0 ? (
           <div className="mt-12 border border-ink-line p-10 text-center">
@@ -60,7 +60,7 @@ export default function CartPage() {
       {suggestions.length > 0 && (
         <section className="border-t border-ink-line bg-ink-deep" aria-labelledby="also-heading">
           <div className="mx-auto max-w-360 px-4 py-20 sm:px-8">
-            <h2 id="also-heading" className="display mb-10 text-3xl sm:text-5xl">Riders also looked at</h2>
+            <h2 id="also-heading" className="display mb-10 text-5xl sm:text-7xl">Riders also looked at</h2>
             <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
               {suggestions.map((p) => (
                 <BikeCard key={p.id} product={p} />
@@ -82,7 +82,7 @@ function CartLine({ item }) {
     <li className="grid grid-cols-[6rem_1fr] gap-4 border-b border-ink-line py-5 sm:grid-cols-[9rem_1fr_auto] sm:items-center sm:gap-6">
       <BikeStage src={item.image} alt="" className="aspect-4/3" />
       <div className="min-w-0">
-        <Link viewTransition to={`/bike/${item.id}`} className="font-bold [font-stretch:108%] hover:text-volt">{model}</Link>
+        <Link viewTransition to={`/bike/${item.id}`} className="font-display text-lg font-extrabold tracking-wide uppercase hover:text-volt">{model}</Link>
         <p className="mt-1 font-mono text-sm text-bone/60 tabular">{formatPrice(item.price)} each</p>
         <div className="mt-3 flex items-center gap-4">
           <div className="flex items-center border border-ink-line" role="group" aria-label={`Quantity of ${model}`}>

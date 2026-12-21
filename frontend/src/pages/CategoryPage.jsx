@@ -52,7 +52,7 @@ export default function CategoryPage() {
       <section className="border-b border-ink-line">
         <div className="mx-auto max-w-360 px-4 pt-14 pb-10 sm:px-8">
           <p className={eyebrow}>{status === "ready" ? `${bikes.length} machines` : "Loading"}</p>
-          <h1 className="display mt-4 text-[clamp(2.75rem,7vw,6rem)]">{title}</h1>
+          <h1 className="display mt-4 text-[clamp(3.75rem,10vw,8.5rem)]">{title}</h1>
           {drive && <p className="mt-5 max-w-xl text-lg text-bone/70">{drive.blurb}</p>}
         </div>
       </section>

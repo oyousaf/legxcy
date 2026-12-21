@@ -1,10 +1,12 @@
 @import "tailwindcss";
 @import "@fontsource-variable/archivo/wdth.css";
-@import "@fontsource-variable/jetbrains-mono";
+@import "@fontsource-variable/big-shoulders/opsz.css";
+@import "@fontsource-variable/spline-sans-mono";
 
 @theme {
   --font-sans: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --font-display: "Big Shoulders Variable", "Arial Narrow", sans-serif;
+  --font-mono: "Spline Sans Mono Variable", ui-monospace, monospace;
 
   /* Brand teal is the ground; bone is the stage bikes stand on; volt is charge. */
   --color-ink: #003632;
@@ -56,11 +58,11 @@
 }
 
 @utility display {
-  font-stretch: 125%;
-  font-weight: 800;
+  font-family: var(--font-display);
+  font-weight: 900;
   text-transform: uppercase;
-  letter-spacing: -0.01em;
-  line-height: 0.92;
+  letter-spacing: 0.005em;
+  line-height: 0.86;
 }
 
 @utility tabular {

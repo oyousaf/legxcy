@@ -61,7 +61,7 @@ export default function ProductPage() {
 
         <div className="lg:col-span-5">
           <p className={eyebrow}>{drive?.label}</p>
-          <h1 className="display mt-3 text-[clamp(2.25rem,4.5vw,4rem)]">{model}</h1>
+          <h1 className="display mt-3 text-[clamp(3rem,6.5vw,5.5rem)]">{model}</h1>
           <p className="mt-6 font-mono text-4xl font-semibold tabular">{formatPrice(bike.price)}</p>
           <p className="mt-1 font-mono text-xs tracking-wider text-bone/50 uppercase">Price inc. VAT</p>
 
@@ -90,7 +90,7 @@ export default function ProductPage() {
       {similar.length > 0 && (
         <section className="border-t border-ink-line bg-ink-deep" aria-labelledby="similar-heading">
           <div className="mx-auto max-w-360 px-4 py-20 sm:px-8">
-            <h2 id="similar-heading" className="display mb-10 text-3xl sm:text-5xl">Closest in power</h2>
+            <h2 id="similar-heading" className="display mb-10 text-5xl sm:text-7xl">Closest in power</h2>
             <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
               {similar.map((p) => (
                 <BikeCard key={p.id} product={p} />

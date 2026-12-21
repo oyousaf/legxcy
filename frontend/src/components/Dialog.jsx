@@ -20,7 +20,7 @@ export default function Dialog({ title, onClose, children, width = "max-w-lg" })
       className={`m-auto w-[calc(100%-2rem)] ${width} border border-ink-line bg-ink p-0 text-bone shadow-2xl backdrop:bg-ink-deep/75 backdrop:backdrop-blur-sm`}
     >
       <div className="flex items-center justify-between border-b border-ink-line px-6 py-4">
-        <h2 id="dialog-title" className="display text-xl">
+        <h2 id="dialog-title" className="display text-3xl">
           {title}
         </h2>
         <button type="button" onClick={onClose} className="-mr-2 grid size-11 place-items-center text-bone/70 hover:text-volt" aria-label="Close">

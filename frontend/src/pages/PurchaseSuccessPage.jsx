@@ -41,14 +41,14 @@ export default function PurchaseSuccessPage() {
       {state.status === "processing" && (
         <>
           <p className={eyebrow}>Confirming payment</p>
-          <h1 className="display mt-4 text-[clamp(3rem,8vw,7rem)]">Charging…</h1>
+          <h1 className="display mt-4 text-[clamp(4rem,11vw,9.5rem)]">Charging…</h1>
           <ChargeBar />
         </>
       )}
       {state.status === "done" && (
         <>
           <p className={eyebrow}>Order confirmed</p>
-          <h1 className="display mt-4 text-[clamp(3rem,8vw,7rem)]">
+          <h1 className="display mt-4 text-[clamp(4rem,11vw,9.5rem)]">
             Fully
             <br />
             <span className="text-volt">charged.</span>
@@ -73,7 +73,7 @@ export default function PurchaseSuccessPage() {
       {state.status === "error" && (
         <>
           <p className="font-mono text-xs tracking-[0.18em] text-signal uppercase">Something went wrong</p>
-          <h1 className="display mt-4 text-[clamp(2.5rem,6vw,5rem)]">We couldn&rsquo;t confirm that order</h1>
+          <h1 className="display mt-4 text-[clamp(3.25rem,8vw,6.5rem)]">We couldn&rsquo;t confirm that order</h1>
           <p className="mt-6 max-w-md text-bone/70">{state.message} If you were charged, your order history will show it shortly.</p>
           <Link viewTransition to="/cart" className={`${button.secondary} mt-10 self-start`}>Back to cart</Link>
         </>

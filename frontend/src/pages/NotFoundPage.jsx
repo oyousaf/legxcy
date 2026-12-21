@@ -7,7 +7,7 @@ export default function NotFoundPage() {
     <section className="mx-auto flex min-h-[70vh] max-w-360 flex-col justify-center px-4 py-24 sm:px-8">
       <Seo title="Not found" description="This page doesn't exist." noindex />
       <p className={eyebrow}>Error 404</p>
-      <h1 className="display mt-4 text-[clamp(3rem,10vw,9rem)]">
+      <h1 className="display mt-4 text-[clamp(4rem,14vw,12rem)]">
         Off the
         <br />
         <span className="text-volt">trail.</span>

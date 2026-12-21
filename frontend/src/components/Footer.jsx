@@ -26,7 +26,7 @@ export default function Footer() {
     <footer className="border-t border-ink-line bg-ink-deep">
       <div className="mx-auto grid max-w-360 gap-12 px-4 pt-16 pb-10 sm:px-8 md:grid-cols-[2fr_1fr_1fr]">
         <div>
-          <p className="display text-4xl text-bone sm:text-5xl">
+          <p className="display text-6xl text-bone sm:text-7xl">
             Ride
             <br />
             <span className="text-volt">quiet.</span>
