@@ -37,6 +37,8 @@ export default function ProductPage() {
     ["Battery voltage", volts ? `${volts} V` : "Not listed"],
     ["Battery capacity", ah ? `${ah} Ah` : kwh ? `${kwh} kWh` : "Not listed"],
     ["Energy", kwh ? `${kwh} kWh` : volts && ah ? `${((volts * ah) / 1000).toFixed(1)} kWh` : "Not listed"],
+    ["Weight", bike.weightKg ? `${Number(bike.weightKg)} kg (${Math.round(bike.weightKg * 2.20462)} lb)` : "Not listed"],
+    ["Seat height", bike.seatHeightMm ? `${bike.seatHeightMm} mm (${(bike.seatHeightMm / 25.4).toFixed(1)} in)` : "Not listed"],
     ["Drive", drive?.label ?? bike.category],
   ];
 

@@ -4,13 +4,14 @@ import { button, field, label } from "../../lib/ui";
 import { DRIVES } from "../../lib/bike";
 import { useProductStore } from "../../stores/useProductStore";
 
-const empty = { name: "", description: "", price: "", category: "mid", isFeatured: false, image: null };
+const empty = { name: "", description: "", price: "", category: "mid", isFeatured: false, image: null, weightKg: "", seatHeightMm: "" };
+const optionalNumber = (v) => (v === "" || v == null ? null : Number(v));
 
 export default function BikeForm({ product, onDone }) {
   const { addProduct, updateProduct, saving } = useProductStore();
   const [form, setForm] = useState(() =>
     product
-      ? { name: product.name, description: product.description ?? "", price: product.price, category: product.category, isFeatured: product.isFeatured, image: product.image }
+      ? { name: product.name, description: product.description ?? "", price: product.price, category: product.category, isFeatured: product.isFeatured, image: product.image, weightKg: product.weightKg ?? "", seatHeightMm: product.seatHeightMm ?? "" }
       : empty
   );
   const preview = usePreview(form.image);
@@ -18,7 +19,7 @@ export default function BikeForm({ product, onDone }) {
 
   const submit = async (e) => {
     e.preventDefault();
-    const payload = { ...form, price: Number(form.price) };
+    const payload = { ...form, price: Number(form.price), weightKg: optionalNumber(form.weightKg), seatHeightMm: optionalNumber(form.seatHeightMm) };
     const ok = product ? await updateProduct(product.id, payload) : await addProduct(payload);
     if (!ok) return;
     if (!product) setForm(empty);
@@ -46,6 +47,15 @@ export default function BikeForm({ product, onDone }) {
             <option key={k} value={k}>{d.label}</option>
           ))}
         </select>
+      </div>
+
+      <div>
+        <label htmlFor="bike-weight" className={label}>Weight with battery (kg)</label>
+        <input id="bike-weight" type="number" min="0" step="0.1" className={`${field} font-mono`} value={form.weightKg} onChange={set("weightKg")} />
+      </div>
+      <div>
+        <label htmlFor="bike-seat" className={label}>Seat height (mm)</label>
+        <input id="bike-seat" type="number" min="0" step="1" className={`${field} font-mono`} value={form.seatHeightMm} onChange={set("seatHeightMm")} />
       </div>
 
       <div className="flex items-center gap-4 sm:col-span-2">
