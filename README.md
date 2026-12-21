@@ -1,57 +1,39 @@
 # ⚡ Legxcy | High-Performance Electric Bikes
 
-A full-stack e-commerce platform for **high-performance electric bikes**, built to support both adventure riding and urban commuting.  
-Focused on clean UX, scalable architecture, and real-world commerce flows.
+A full-stack e-commerce shop for electric dirt bikes, pit bikes and e-motos: Sur-Ron, Talaria, E Ride Pro, Altis, Qulbix, 79Bike and more, ranked by peak power and priced in pounds.
 
 ---
 
 ## 🚀 Capabilities
 
-- End-to-end e-commerce flow (catalog → checkout → order history)
-- Secure authentication with role-based access
-- Stripe-powered payments and order processing
-- Admin dashboard for product and order management
-- Advanced filtering and sorting for large product catalogues
-- Motion-enhanced UI with performance-conscious animations
-- Fully responsive, mobile-first design
+- Catalogue → product page → cart → Stripe checkout → order history
+- Every bike on one 0–25 kW power scale, with a ranked power ladder and spec readouts parsed from each listing
+- Supabase auth with customer and admin roles
+- Admin dashboard: add, edit, feature and remove bikes (including photo uploads), plus sales analytics
+- Vouchers and gift cards at checkout
+- Responsive, keyboard-accessible and respectful of reduced motion
 
 ---
 
-## 🧩 Tech Stack
+## 🧩 Tech stack
 
-### Frontend
-
-- ⚛️ **React**
-- ⚡ **Vite**
-- 💨 **Tailwind CSS**
-- 🧠 **Zustand** (state management)
+- ⚛️ **React 19** with **React Router 8**
+- ⚡ **Vite 8**
+- 💨 **Tailwind CSS 4**
 - 🎬 **Motion**
-
-### Backend
-
-- 🟢 **Node.js**
-- 🚂 **Express**
-- 🗄️ **Supabase (PostgreSQL)**
-
-### Payments & Utilities
-
-- 💳 **Stripe**
-- 🔔 **React Hot Toast**
+- 🧠 **Zustand**
+- 🗄️ **Supabase** (Postgres, Auth, Storage, Edge Functions)
+- 💳 **Stripe** (test mode)
 
 ---
 
-## 🧠 Focus Areas
+## 🗂️ Structure
 
-- Practical full-stack architecture
-- Authentication and protected routes
-- Admin vs customer workflows
-- Payment lifecycle handling
-- Scalable data modelling
-- Clean separation between frontend and backend concerns
+- `frontend/`: the React app, deployed on Vercel. It talks to Supabase directly for products, cart, coupons and auth.
+- `supabase/functions/api/`: an Edge Function that handles Stripe checkout sessions, order confirmation and the webhook. Vercel rewrites `/api/*` to it, and the Vite dev server proxies it the same way.
 
 ---
 
 ## 📌 Status
 
-💚 **Completed and intentionally archived.**  
-Built to explore and solidify full-stack e-commerce patterns, authentication, and payment integrations within a modern React ecosystem.
+💚 **Completed and intentionally archived.** Built to explore full-stack e-commerce patterns, authentication and payment integrations in a modern React stack.
