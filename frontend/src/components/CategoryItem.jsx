@@ -1,5 +1,4 @@
-import { Link } from "react-router-dom";
-import PropTypes from "prop-types";
+import { Link } from "react-router";
 import { LuArrowRight } from "react-icons/lu";
 
 const CategoryItem = ({ category }) => {
@@ -30,12 +29,5 @@ const CategoryItem = ({ category }) => {
   );
 };
 
-CategoryItem.propTypes = {
-  category: PropTypes.shape({
-    href: PropTypes.string.isRequired,
-    imageUrl: PropTypes.string.isRequired,
-    name: PropTypes.string.isRequired,
-  }).isRequired,
-};
 
 export default CategoryItem;

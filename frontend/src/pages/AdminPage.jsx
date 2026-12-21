@@ -3,7 +3,7 @@ import { FaPlusCircle } from "react-icons/fa";
 import { LuShoppingBasket } from "react-icons/lu";
 import { useEffect, useState, useCallback } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router";
 
 import AnalyticsTab from "../components/AnalyticsTab";
 import AddProductForm from "../components/AddProductForm";

@@ -2,15 +2,20 @@ import { FaArrowRight } from "react-icons/fa6";
 import { FaCheckCircle } from "react-icons/fa";
 import { PiHandHeartBold } from "react-icons/pi";
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { useCartStore } from "../stores/useCartStore";
 import { supabase } from "../lib/supabase";
 import Confetti from "react-confetti";
 import Seo from "../components/Seo";
 
 const PurchaseSuccessPage = () => {
-  const [isProcessing, setIsProcessing] = useState(true);
-  const [error, setError] = useState(null);
+  const [sessionId] = useState(() =>
+    new URLSearchParams(window.location.search).get("session_id")
+  );
+  const [isProcessing, setIsProcessing] = useState(!!sessionId);
+  const [error, setError] = useState(
+    sessionId ? null : "No session ID found in the URL"
+  );
   const { clearCart } = useCartStore();
   const [dimensions, setDimensions] = useState({
     width: window.innerWidth,
@@ -55,16 +60,8 @@ const PurchaseSuccessPage = () => {
       }
     };
 
-    const sessionId = new URLSearchParams(window.location.search).get(
-      "session_id"
-    );
-    if (sessionId) {
-      fetchOrder(sessionId);
-    } else {
-      setIsProcessing(false);
-      setError("No session ID found in the URL");
-    }
-  }, [clearCart]);
+    if (sessionId) fetchOrder(sessionId);
+  }, [sessionId, clearCart]);
 
   if (isProcessing)
     return (

@@ -1,7 +1,7 @@
 import { motion } from "motion/react";
 import { useCartStore } from "../stores/useCartStore";
 import { useUserStore } from "../stores/useUserStore";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router";
 import { LuMoveRight } from "react-icons/lu";
 import { loadStripe } from "@stripe/stripe-js";
 import { supabase } from "../lib/supabase";

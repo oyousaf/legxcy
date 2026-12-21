@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import PropTypes from "prop-types";
 import { motion, useReducedMotion } from "motion/react";
 import useEmblaCarousel from "embla-carousel-react";
 import Autoplay from "embla-carousel-autoplay";
@@ -72,7 +71,6 @@ export default function FeaturedProducts({ featuredProducts = [] }) {
 
   useEffect(() => {
     if (!emblaApi) return;
-    onUpdate(emblaApi);
     emblaApi.on("scroll", onUpdate);
     emblaApi.on("reInit", onUpdate);
     emblaApi.on("select", onUpdate);
@@ -278,6 +276,3 @@ export default function FeaturedProducts({ featuredProducts = [] }) {
   );
 }
 
-FeaturedProducts.propTypes = {
-  featuredProducts: PropTypes.array,
-};

@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation } from "react-router";
 
 // React Router doesn't reset scroll position on navigation like a
 // traditional multi-page site - without this, navigating to a new route

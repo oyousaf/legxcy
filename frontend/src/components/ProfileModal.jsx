@@ -1,5 +1,4 @@
 import { useState, useEffect } from "react";
-import PropTypes from "prop-types";
 import { motion, AnimatePresence } from "motion/react";
 import { useUserStore } from "../stores/useUserStore";
 import { supabase } from "../lib/supabase";
@@ -20,7 +19,10 @@ export default function ProfileModal({ open, onClose }) {
 
   // Profile edit state
   const [edit, setEdit] = useState(false);
-  const [form, setForm] = useState({ name: "", email: "" });
+  const [form, setForm] = useState(() => ({
+    name: profile?.name || "",
+    email: profile?.email || "",
+  }));
   const [saving, setSaving] = useState(false);
 
   // Orders
@@ -29,14 +31,11 @@ export default function ProfileModal({ open, onClose }) {
 
   // Fetch profile info on open
   useEffect(() => {
-    if (open && profile) {
-      document.body.style.overflow = "hidden";
-      setForm({ name: profile.name || "", email: profile.email || "" });
-    }
+    if (open) document.body.style.overflow = "hidden";
     return () => {
       document.body.style.overflow = "";
     };
-  }, [open, profile]);
+  }, [open]);
 
   // Fetch user orders when open
   useEffect(() => {
@@ -219,7 +218,3 @@ export default function ProfileModal({ open, onClose }) {
   );
 }
 
-ProfileModal.propTypes = {
-  open: PropTypes.bool.isRequired,
-  onClose: PropTypes.func.isRequired,
-};

@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import PropTypes from "prop-types";
 import { motion, AnimatePresence } from "motion/react";
 import { GoTrash } from "react-icons/go";
 import { FaStar } from "react-icons/fa6";
@@ -67,12 +66,6 @@ function ConfirmModal({ open, onConfirm, onCancel, productName }) {
   );
 }
 
-ConfirmModal.propTypes = {
-  open: PropTypes.bool.isRequired,
-  onConfirm: PropTypes.func.isRequired,
-  onCancel: PropTypes.func.isRequired,
-  productName: PropTypes.string,
-};
 
 const getId = (p) => p.id ?? p._id;
 

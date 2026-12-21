@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion } from "motion/react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { FaLock, FaUser, FaArrowRight } from "react-icons/fa6";
 import { LuMail, LuLoader, LuUserPlus } from "react-icons/lu";
 import Seo from "../components/Seo";

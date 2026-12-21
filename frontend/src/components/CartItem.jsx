@@ -1,10 +1,9 @@
 import { useState } from "react";
-import PropTypes from "prop-types";
 import { FaMinus, FaPlus } from "react-icons/fa";
 import { GoTrash } from "react-icons/go";
 import { useCartStore } from "../stores/useCartStore";
 import { useUserStore } from "../stores/useUserStore";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import { toast } from "react-hot-toast";
 import ConfirmModal from "./ConfirmModal";
 import { motion } from "motion/react";
@@ -116,15 +115,5 @@ const CartItem = ({ item }) => {
   );
 };
 
-CartItem.propTypes = {
-  item: PropTypes.shape({
-    id: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
-    name: PropTypes.string.isRequired,
-    image: PropTypes.string,
-    description: PropTypes.string,
-    price: PropTypes.number.isRequired,
-    quantity: PropTypes.number.isRequired,
-  }).isRequired,
-};
 
 export default CartItem;

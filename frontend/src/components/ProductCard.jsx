@@ -1,5 +1,4 @@
 import toast from "react-hot-toast";
-import PropTypes from "prop-types";
 import { FaCartShopping } from "react-icons/fa6";
 import { useUserStore } from "../stores/useUserStore";
 import { useCartStore } from "../stores/useCartStore";
@@ -57,13 +56,5 @@ const ProductCard = ({ product }) => {
   );
 };
 
-ProductCard.propTypes = {
-  product: PropTypes.shape({
-    image: PropTypes.string,
-    name: PropTypes.string.isRequired,
-    description: PropTypes.string,
-    price: PropTypes.number.isRequired,
-  }).isRequired,
-};
 
 export default ProductCard;

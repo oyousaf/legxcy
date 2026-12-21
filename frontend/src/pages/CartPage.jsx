@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { useCartStore } from "../stores/useCartStore";
 import { AnimatePresence, motion } from "motion/react";
 import { FaCartShopping } from "react-icons/fa6";

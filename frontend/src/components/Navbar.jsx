@@ -1,5 +1,5 @@
 import logo from "/logo.png";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router";
 import { motion, useReducedMotion } from "motion/react";
 import { FaUserPlus, FaCartShopping, FaLock } from "react-icons/fa6";
 import { LuLogIn, LuLogOut } from "react-icons/lu";

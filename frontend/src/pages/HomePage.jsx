@@ -1,7 +1,7 @@
 import { useCallback, useEffect } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { LuArrowRight, LuZap } from "react-icons/lu";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import CategoryItem from "../components/CategoryItem";
 import FeaturedProducts from "../components/FeaturedProducts";
 import Seo from "../components/Seo";

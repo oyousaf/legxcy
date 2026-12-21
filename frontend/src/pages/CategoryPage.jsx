@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef } from "react";
 import { useProductStore } from "../stores/useProductStore";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "react-router";
 import { motion, AnimatePresence } from "motion/react";
 import ProductCard from "../components/ProductCard";
 import Seo from "../components/Seo";

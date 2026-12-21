@@ -1,5 +1,4 @@
 import { motion } from "motion/react";
-import PropTypes from "prop-types";
 import { useEffect, useState } from "react";
 import { FaCartShopping } from "react-icons/fa6";
 import { FaUsers, FaPoundSign } from "react-icons/fa";
@@ -239,9 +238,3 @@ const AnalyticsCard = ({ title, value, icon: Icon, color }) => (
   </motion.div>
 );
 
-AnalyticsCard.propTypes = {
-  title: PropTypes.string.isRequired,
-  value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
-  icon: PropTypes.elementType.isRequired,
-  color: PropTypes.string.isRequired,
-};

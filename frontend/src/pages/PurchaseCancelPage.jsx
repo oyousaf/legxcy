@@ -1,7 +1,7 @@
 import { FiXCircle } from "react-icons/fi";
 import { FaArrowLeft } from "react-icons/fa6";
 import { motion } from "motion/react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import Seo from "../components/Seo";
 
 const PurchaseCancelPage = () => {

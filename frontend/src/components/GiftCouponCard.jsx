@@ -3,22 +3,23 @@ import { useEffect, useState } from "react";
 import { useCartStore } from "../stores/useCartStore";
 import { useUserStore } from "../stores/useUserStore";
 import toast from "react-hot-toast";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 
 const GiftCouponCard = () => {
-  const [userInputCode, setUserInputCode] = useState("");
-  const { coupon, isCouponApplied, applyCoupon, getMyCoupon, removeCoupon } =
+    const { coupon, isCouponApplied, applyCoupon, getMyCoupon, removeCoupon } =
     useCartStore();
   const { user } = useUserStore();
   const navigate = useNavigate();
+  const [userInputCode, setUserInputCode] = useState(coupon?.code ?? "");
+  const [prevCoupon, setPrevCoupon] = useState(coupon);
+  if (coupon !== prevCoupon) {
+    setPrevCoupon(coupon);
+    if (coupon) setUserInputCode(coupon.code);
+  }
 
   useEffect(() => {
     getMyCoupon();
   }, [getMyCoupon]);
-
-  useEffect(() => {
-    if (coupon) setUserInputCode(coupon.code);
-  }, [coupon]);
 
   const handleApplyCoupon = () => {
     if (!user) {
