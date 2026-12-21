@@ -1,12 +1,12 @@
-const SPEC_TOKEN = /\b(\d+(?:\.\d+)?)\s?(kW|V|Ah)\b/gi;
+const SPEC_TOKEN = /\b(\d+(?:\.\d+)?)\s?(kWh|kW|V|Ah)\b/gi;
 
 // Product names carry their spec sheet, e.g. "Rawrr Mantis X Pro - 72V 35Ah 15kW".
 // Split that into a clean model name and numeric specs.
 export function parseBike(name = "") {
-  const specs = { kw: null, volts: null, ah: null };
+  const specs = { kw: null, volts: null, ah: null, kwh: null };
   for (const [, value, unit] of name.matchAll(SPEC_TOKEN)) {
     const n = Number(value);
-    const key = { kw: "kw", v: "volts", ah: "ah" }[unit.toLowerCase()];
+    const key = { kw: "kw", kwh: "kwh", v: "volts", ah: "ah" }[unit.toLowerCase()];
     specs[key] = Math.max(specs[key] ?? 0, n);
   }
   const model = name

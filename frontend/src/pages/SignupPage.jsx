@@ -26,7 +26,7 @@ export default function SignupPage() {
       footer={
         <>
           Already riding with us?{" "}
-          <Link to="/login" state={location.state} className="text-bone underline decoration-volt underline-offset-4 hover:text-volt">
+          <Link viewTransition to="/login" state={location.state} className="text-bone underline decoration-volt underline-offset-4 hover:text-volt">
             Log in
           </Link>
         </>

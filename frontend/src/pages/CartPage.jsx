@@ -37,7 +37,7 @@ export default function CartPage() {
           <div className="mt-12 border border-ink-line p-10 text-center">
             <p className="text-lg text-bone/70">{loading ? "Loading your cart…" : "Nothing here yet."}</p>
             {!loading && (
-              <Link to="/category/all" className={`${button.primary} mt-6`}>
+              <Link viewTransition to="/category/all" className={`${button.primary} mt-6`}>
                 Browse the machines <LuArrowRight aria-hidden />
               </Link>
             )}
@@ -82,7 +82,7 @@ function CartLine({ item }) {
     <li className="grid grid-cols-[6rem_1fr] gap-4 border-b border-ink-line py-5 sm:grid-cols-[9rem_1fr_auto] sm:items-center sm:gap-6">
       <BikeStage src={item.image} alt="" className="aspect-4/3" />
       <div className="min-w-0">
-        <Link to={`/bike/${item.id}`} className="font-bold [font-stretch:108%] hover:text-volt">{model}</Link>
+        <Link viewTransition to={`/bike/${item.id}`} className="font-bold [font-stretch:108%] hover:text-volt">{model}</Link>
         <p className="mt-1 font-mono text-sm text-bone/60 tabular">{formatPrice(item.price)} each</p>
         <div className="mt-3 flex items-center gap-4">
           <div className="flex items-center border border-ink-line" role="group" aria-label={`Quantity of ${model}`}>

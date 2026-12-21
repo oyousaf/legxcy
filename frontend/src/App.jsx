@@ -1,5 +1,5 @@
-import { Suspense, lazy, useEffect } from "react";
-import { Route, Routes } from "react-router";
+import { Suspense, useEffect } from "react";
+import { Outlet, ScrollRestoration } from "react-router";
 import { MotionConfig } from "motion/react";
 import { Toaster } from "react-hot-toast";
 import { Analytics } from "@vercel/analytics/react";
@@ -7,24 +7,11 @@ import { Analytics } from "@vercel/analytics/react";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import Loader from "./components/Loader";
-import ProtectedRoute from "./components/ProtectedRoute";
-import ScrollToTop from "./components/ScrollToTop";
 import ScrollTopButton from "./components/ScrollTopButton";
-import HomePage from "./pages/HomePage";
 
 import { useUserStore } from "./stores/useUserStore";
 import { useCartStore } from "./stores/useCartStore";
 import { useProductStore } from "./stores/useProductStore";
-
-const CategoryPage = lazy(() => import("./pages/CategoryPage"));
-const ProductPage = lazy(() => import("./pages/ProductPage"));
-const CartPage = lazy(() => import("./pages/CartPage"));
-const LoginPage = lazy(() => import("./pages/LoginPage"));
-const SignupPage = lazy(() => import("./pages/SignupPage"));
-const AdminPage = lazy(() => import("./pages/AdminPage"));
-const PurchaseSuccessPage = lazy(() => import("./pages/PurchaseSuccessPage"));
-const PurchaseCancelPage = lazy(() => import("./pages/PurchaseCancelPage"));
-const NotFoundPage = lazy(() => import("./pages/NotFoundPage"));
 
 export default function App() {
   const user = useUserStore((s) => s.user);
@@ -49,26 +36,15 @@ export default function App() {
       >
         Skip to content
       </a>
-      <ScrollToTop />
       <Header />
       <main id="main" tabIndex={-1} className="min-h-screen pt-16 outline-hidden">
         <Suspense fallback={<Loader />}>
-          <Routes>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/category/:category" element={<CategoryPage />} />
-            <Route path="/bike/:id" element={<ProductPage />} />
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/signup" element={<SignupPage />} />
-            <Route path="/cart" element={<ProtectedRoute><CartPage /></ProtectedRoute>} />
-            <Route path="/purchase-success" element={<ProtectedRoute><PurchaseSuccessPage /></ProtectedRoute>} />
-            <Route path="/purchase-cancel" element={<ProtectedRoute><PurchaseCancelPage /></ProtectedRoute>} />
-            <Route path="/secret-dashboard" element={<ProtectedRoute admin><AdminPage /></ProtectedRoute>} />
-            <Route path="*" element={<NotFoundPage />} />
-          </Routes>
+          <Outlet />
         </Suspense>
       </main>
       <Footer />
       <ScrollTopButton />
+      <ScrollRestoration />
       <Toaster
         position="bottom-left"
         toastOptions={{

@@ -34,7 +34,7 @@ export default function HomePage() {
               <p className={eyebrow}>Just in</p>
               <h2 id="latest-heading" className="display mt-3 text-4xl sm:text-6xl">New on the floor</h2>
             </div>
-            <Link to="/category/all?sort=newest" className={button.secondary}>
+            <Link viewTransition to="/category/all?sort=newest" className={button.secondary}>
               Everything new <LuArrowRight aria-hidden />
             </Link>
           </div>
@@ -57,7 +57,7 @@ function Hero({ featured, loading }) {
   const readout = specs && [
     { k: "Peak power", v: specs.kw ? `${specs.kw}` : "—", u: "kW" },
     { k: "Voltage", v: specs.volts ?? "—", u: "V" },
-    { k: "Capacity", v: specs.ah ?? "—", u: "Ah" },
+    { k: "Capacity", v: specs.ah ?? specs.kwh ?? "—", u: specs.ah ? "Ah" : specs.kwh ? "kWh" : "Ah" },
     { k: "From", v: formatPrice(bike.price), u: "" },
   ];
 
@@ -70,7 +70,7 @@ function Hero({ featured, loading }) {
       <div className="relative mx-auto grid max-w-360 gap-10 px-4 pt-14 pb-16 sm:px-8 lg:grid-cols-12 lg:gap-8 lg:pt-20 lg:pb-24">
         <div className="flex flex-col justify-center lg:col-span-5">
           <p className={eyebrow}>Electric off-road · UK prices</p>
-          <h1 className="display mt-6 text-[clamp(3.25rem,13vw,8rem)] lg:text-[min(5.6vw,6.25rem)]">
+          <h1 className="display mt-6 text-[clamp(3.25rem,13vw,8rem)] lg:text-[min(5.6vw,5rem)]">
             All torque.
             <br />
             <span className="text-volt">No noise.</span>
@@ -80,7 +80,7 @@ function Hero({ featured, loading }) {
             25kW of race-bred mid drive.
           </p>
           <div className="mt-10 flex flex-wrap gap-3">
-            <Link to="/category/all" className={button.primary}>
+            <Link viewTransition to="/category/all" className={button.primary}>
               Browse the machines <LuArrowRight aria-hidden />
             </Link>
             <a href="#drives" className={button.secondary}>
@@ -116,7 +116,7 @@ function Hero({ featured, loading }) {
                 )}
               </AnimatePresence>
               {bike && (
-                <Link
+                <Link viewTransition
                   to={`/bike/${bike.id}`}
                   className="absolute right-3 bottom-3 flex min-h-11 items-center gap-1.5 rounded-xs bg-ink px-4 text-xs font-bold tracking-wider text-bone uppercase transition-colors hover:bg-volt hover:text-ink"
                 >
@@ -172,7 +172,7 @@ function PowerLadder({ bikes }) {
       <div className="grid gap-6 lg:grid-cols-12">
         <div className="lg:col-span-4">
           <p className={eyebrow}>Power ladder</p>
-          <h2 id="ladder-heading" className="display mt-3 text-4xl sm:text-6xl">
+          <h2 id="ladder-heading" className="display mt-3 text-[clamp(2.25rem,9vw,3.75rem)] lg:text-[min(3.6vw,3.75rem)]">
             Ranked
             <br />
             by kilowatt
@@ -180,7 +180,7 @@ function PowerLadder({ bikes }) {
           <p className="mt-6 max-w-sm text-bone/70">
             Peak power on one scale, 0 to {MAX_KW} kW, so a pit bike and a race-bred e-moto sit side by side honestly.
           </p>
-          <Link to="/category/all" className={`${button.secondary} mt-8`}>
+          <Link viewTransition to="/category/all" className={`${button.secondary} mt-8`}>
             Full line-up <LuArrowRight aria-hidden />
           </Link>
         </div>
@@ -191,7 +191,7 @@ function PowerLadder({ bikes }) {
             return (
               <li key={p.id} className="group relative grid grid-cols-[2.5rem_1fr_auto] items-center gap-x-4 gap-y-2 border-b border-ink-line py-4 sm:grid-cols-[3rem_minmax(0,16rem)_1fr_6rem]">
                 <span className="font-mono text-sm text-bone/45 tabular">{pad(i + 1)}</span>
-                <Link to={`/bike/${p.id}`} className="font-bold [font-stretch:108%] after:absolute after:inset-0 group-hover:text-volt">
+                <Link viewTransition to={`/bike/${p.id}`} className="font-bold [font-stretch:108%] after:absolute after:inset-0 group-hover:text-volt">
                   {model}
                 </Link>
                 <span className="font-mono text-sm tabular sm:order-last sm:text-right">{formatPrice(p.price)}</span>
@@ -226,7 +226,7 @@ function Drives({ products }) {
             const bikes = products.filter((p) => p.category === key);
             const from = bikes.length ? Math.min(...bikes.map((p) => p.price)) : null;
             return (
-              <Link key={key} to={`/category/${key}`} className="group flex flex-col bg-ink-deep p-8 transition-colors hover:bg-ink sm:p-10">
+              <Link viewTransition key={key} to={`/category/${key}`} className="group flex flex-col bg-ink-deep p-8 transition-colors hover:bg-ink sm:p-10">
                 <div className="flex items-baseline justify-between font-mono text-xs tracking-[0.16em] text-bone/55 uppercase">
                   <span>{bikes.length} machines</span>
                   {from !== null && <span>From {formatPrice(from)}</span>}

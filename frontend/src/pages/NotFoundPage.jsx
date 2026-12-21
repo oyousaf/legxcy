@@ -13,7 +13,7 @@ export default function NotFoundPage() {
         <span className="text-volt">trail.</span>
       </h1>
       <p className="mt-6 max-w-md text-lg text-bone/70">That page doesn&rsquo;t exist, or the bike&rsquo;s been sold.</p>
-      <Link to="/category/all" className={`${button.primary} mt-10 self-start`}>
+      <Link viewTransition to="/category/all" className={`${button.primary} mt-10 self-start`}>
         Back to the machines
       </Link>
     </section>

@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { Link, useParams } from "react-router";
+import { Link, useParams, useViewTransitionState } from "react-router";
 import { LuArrowLeft, LuShoppingBag } from "react-icons/lu";
 import { DRIVES, formatPrice, parseBike, sortBikes } from "../lib/bike";
 import { button, eyebrow } from "../lib/ui";
@@ -16,6 +16,7 @@ export default function ProductPage() {
   const { id } = useParams();
   const { products, status } = useProductStore();
   const addToCart = useCartStore((s) => s.addToCart);
+  const arriving = useViewTransitionState(`/bike/${id}`);
   const bike = products.find((p) => p.id === id);
 
   const similar = useMemo(() => {
@@ -29,13 +30,13 @@ export default function ProductPage() {
   if (status !== "ready") return <Loader />;
   if (!bike) return <NotFoundPage />;
 
-  const { model, kw, volts, ah } = parseBike(bike.name);
+  const { model, kw, volts, ah, kwh } = parseBike(bike.name);
   const drive = DRIVES[bike.category];
   const rows = [
     ["Peak power", kw ? `${kw} kW` : "Not listed"],
     ["Battery voltage", volts ? `${volts} V` : "Not listed"],
-    ["Battery capacity", ah ? `${ah} Ah` : "Not listed"],
-    ["Energy", volts && ah ? `${((volts * ah) / 1000).toFixed(1)} kWh` : "Not listed"],
+    ["Battery capacity", ah ? `${ah} Ah` : kwh ? `${kwh} kWh` : "Not listed"],
+    ["Energy", kwh ? `${kwh} kWh` : volts && ah ? `${((volts * ah) / 1000).toFixed(1)} kWh` : "Not listed"],
     ["Drive", drive?.label ?? bike.category],
   ];
 
@@ -44,13 +45,19 @@ export default function ProductPage() {
       <Seo title={model} description={bike.description || `${model}, ${formatPrice(bike.price)}.`} path={`/bike/${bike.id}`} image={bike.image} />
 
       <div className="mx-auto max-w-360 px-4 pt-8 sm:px-8">
-        <Link to={`/category/${bike.category}`} className="inline-flex min-h-11 items-center gap-2 font-mono text-xs tracking-wider text-bone/65 uppercase hover:text-volt">
+        <Link viewTransition to={`/category/${bike.category}`} className="inline-flex min-h-11 items-center gap-2 font-mono text-xs tracking-wider text-bone/65 uppercase hover:text-volt">
           <LuArrowLeft aria-hidden /> {drive?.label ?? "All"} machines
         </Link>
       </div>
 
       <section className="mx-auto grid max-w-360 gap-10 px-4 pt-4 pb-20 sm:px-8 lg:grid-cols-12">
-        <BikeStage src={bike.image} alt={bike.name} priority className="aspect-4/3 border border-ink-line lg:col-span-7 lg:self-start" />
+        <BikeStage
+          src={bike.image}
+          alt={bike.name}
+          priority
+          className="aspect-4/3 border border-ink-line lg:col-span-7 lg:self-start"
+          style={arriving ? { viewTransitionName: "bike-stage" } : undefined}
+        />
 
         <div className="lg:col-span-5">
           <p className={eyebrow}>{drive?.label}</p>

@@ -41,7 +41,7 @@ export default function Footer() {
             <ul className="space-y-1">
               {col.links.map((l) => (
                 <li key={l.to}>
-                  <Link to={l.to} className="inline-flex min-h-9 items-center text-bone/85 transition-colors hover:text-volt">
+                  <Link viewTransition to={l.to} className="inline-flex min-h-9 items-center text-bone/85 transition-colors hover:text-volt">
                     {l.label}
                   </Link>
                 </li>

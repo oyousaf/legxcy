@@ -20,7 +20,7 @@ export default function LoginPage() {
       footer={
         <>
           New here?{" "}
-          <Link to="/signup" state={location.state} className="text-bone underline decoration-volt underline-offset-4 hover:text-volt">
+          <Link viewTransition to="/signup" state={location.state} className="text-bone underline decoration-volt underline-offset-4 hover:text-volt">
             Create an account
           </Link>
         </>

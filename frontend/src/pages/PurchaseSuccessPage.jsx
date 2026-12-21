@@ -67,7 +67,7 @@ export default function PurchaseSuccessPage() {
             </div>
           </dl>
           <p className="mt-6 max-w-md text-bone/70">A confirmation is on its way to your inbox.</p>
-          <Link to="/category/all" className={`${button.primary} mt-10 self-start`}>Keep browsing</Link>
+          <Link viewTransition to="/category/all" className={`${button.primary} mt-10 self-start`}>Keep browsing</Link>
         </>
       )}
       {state.status === "error" && (
@@ -75,7 +75,7 @@ export default function PurchaseSuccessPage() {
           <p className="font-mono text-xs tracking-[0.18em] text-signal uppercase">Something went wrong</p>
           <h1 className="display mt-4 text-[clamp(2.5rem,6vw,5rem)]">We couldn&rsquo;t confirm that order</h1>
           <p className="mt-6 max-w-md text-bone/70">{state.message} If you were charged, your order history will show it shortly.</p>
-          <Link to="/cart" className={`${button.secondary} mt-10 self-start`}>Back to cart</Link>
+          <Link viewTransition to="/cart" className={`${button.secondary} mt-10 self-start`}>Back to cart</Link>
         </>
       )}
     </section>

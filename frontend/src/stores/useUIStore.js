@@ -2,11 +2,11 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
 export const SORTS = [
-  { value: "power", label: "Most powerful" },
-  { value: "price-asc", label: "Price, low to high" },
-  { value: "price-desc", label: "Price, high to low" },
-  { value: "newest", label: "Newest" },
-  { value: "az", label: "Name, A to Z" },
+  { value: "power", short: "Power", label: "Most powerful first" },
+  { value: "price-asc", short: "£ Low", label: "Price, low to high" },
+  { value: "price-desc", short: "£ High", label: "Price, high to low" },
+  { value: "newest", short: "New", label: "Newest first" },
+  { value: "az", short: "A–Z", label: "Name, A to Z" },
 ];
 
 export const useUIStore = create(

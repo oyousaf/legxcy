@@ -28,22 +28,22 @@ export default function Header() {
   };
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-ink-line/70 bg-ink/85 backdrop-blur-lg print:hidden">
+    <header className="fixed inset-x-0 top-0 z-50 [view-transition-name:site-header] border-b border-ink-line/70 bg-ink/85 backdrop-blur-lg print:hidden">
       <div className="mx-auto flex h-16 max-w-360 items-center gap-6 px-4 sm:px-8">
-        <Link to="/" onClick={onLogoClick} className="shrink-0" aria-label="Legxcy home">
+        <Link viewTransition to="/" onClick={onLogoClick} className="shrink-0" aria-label="Legxcy home">
           <img src="/logo.png" alt="" width={78} height={40} className="h-10 w-auto select-none" draggable={false} />
         </Link>
 
         <nav aria-label="Machines" className="hidden flex-1 items-center gap-7 md:flex">
           {links.map((l) => (
-            <NavLink key={l.to} to={l.to} className={navLink}>
+            <NavLink viewTransition key={l.to} to={l.to} className={navLink}>
               {l.label}
             </NavLink>
           ))}
         </nav>
 
         <div className="ml-auto flex items-center gap-1 sm:gap-2">
-          <Link
+          <Link viewTransition
             to="/category/all"
             className="flex min-h-11 items-center px-2 font-mono text-xs tracking-[0.14em] text-bone/80 uppercase md:hidden"
           >
@@ -51,7 +51,7 @@ export default function Header() {
           </Link>
 
           {isAdmin && (
-            <Link
+            <Link viewTransition
               to="/secret-dashboard"
               className="flex size-11 items-center justify-center text-bone/80 transition-colors hover:text-volt"
               aria-label="Admin dashboard"
@@ -63,7 +63,7 @@ export default function Header() {
 
           {user ? (
             <>
-              <Link
+              <Link viewTransition
                 to="/cart"
                 className="relative flex size-11 items-center justify-center text-bone/80 transition-colors hover:text-volt"
                 aria-label={`Cart, ${count} ${count === 1 ? "item" : "items"}`}
@@ -96,10 +96,10 @@ export default function Header() {
             </>
           ) : (
             <>
-              <Link to="/login" className="hidden min-h-11 items-center px-3 text-sm font-semibold text-bone/80 hover:text-volt sm:flex">
+              <Link viewTransition to="/login" className="hidden min-h-11 items-center px-3 text-sm font-semibold text-bone/80 hover:text-volt sm:flex">
                 Log in
               </Link>
-              <Link
+              <Link viewTransition
                 to="/signup"
                 className="flex min-h-10 items-center rounded-xs bg-volt px-4 text-xs font-bold tracking-wider text-ink uppercase transition-colors hover:bg-bone"
               >

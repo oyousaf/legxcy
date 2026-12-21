@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { NavLink, useParams, useSearchParams } from "react-router";
 import { LuSearch } from "react-icons/lu";
+import { AnimatePresence, motion } from "motion/react";
 import { DRIVES, sortBikes } from "../lib/bike";
 import { eyebrow, field } from "../lib/ui";
 import { SORTS, useUIStore } from "../stores/useUIStore";
@@ -57,15 +58,15 @@ export default function CategoryPage() {
       </section>
 
       <div className="sticky top-16 z-30 border-b border-ink-line bg-ink/90 backdrop-blur-lg">
-        <div className="mx-auto flex max-w-360 flex-wrap items-center gap-3 px-4 py-3 sm:px-8">
-          <nav aria-label="Drive type" className="flex border border-ink-line">
+        <div className="mx-auto grid max-w-360 gap-3 px-4 py-3 sm:px-8 md:grid-cols-[auto_minmax(0,1fr)] lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:items-center">
+          <nav aria-label="Drive type" className="grid grid-cols-3 border border-ink-line">
             {TABS.map((t) => (
-              <NavLink
+              <NavLink viewTransition
                 key={t.key}
                 to={`/category/${t.key}`}
                 className={({ isActive }) =>
-                  `flex min-h-10 items-center px-4 font-mono text-xs tracking-wider uppercase transition-colors not-last:border-r not-last:border-ink-line ${
-                    isActive ? "bg-volt font-bold text-ink" : "text-bone/70 hover:text-bone"
+                  `flex min-h-11 items-center justify-center px-4 font-mono text-xs tracking-wider whitespace-nowrap uppercase transition-colors not-last:border-r not-last:border-ink-line ${
+                    isActive ? "bg-volt font-bold text-ink" : "text-bone/70 hover:bg-ink-raised hover:text-bone"
                   }`
                 }
               >
@@ -74,8 +75,8 @@ export default function CategoryPage() {
             ))}
           </nav>
 
-          <div className="relative min-w-48 flex-1 sm:max-w-xs">
-            <LuSearch className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-bone/45" aria-hidden />
+          <div className="relative lg:max-w-sm">
+            <LuSearch className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-bone/45" aria-hidden />
             <label htmlFor="bike-search" className="sr-only">Search machines</label>
             <input
               id="bike-search"
@@ -83,18 +84,34 @@ export default function CategoryPage() {
               placeholder="Search machines"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              className={`${field} min-h-10 py-2 pl-9`}
+              className={`${field} pl-10 font-mono text-sm`}
             />
           </div>
 
-          <div className="ml-auto flex items-center gap-2">
-            <label htmlFor="bike-sort" className="font-mono text-xs tracking-wider text-bone/55 uppercase">Sort</label>
-            <select id="bike-sort" value={sort} onChange={(e) => changeSort(e.target.value)} className={`${field} min-h-10 w-auto py-2`}>
-              {SORTS.map((s) => (
-                <option key={s.value} value={s.value}>{s.label}</option>
-              ))}
-            </select>
-          </div>
+          <fieldset className="flex min-w-0 border border-ink-line md:col-span-2 lg:col-span-1">
+            <legend className="sr-only">Sort machines</legend>
+            <span aria-hidden className="hidden items-center border-r border-ink-line px-3 font-mono text-[0.6875rem] tracking-[0.18em] text-bone/45 uppercase sm:flex">
+              Sort
+            </span>
+            {SORTS.map((s) => (
+              <label
+                key={s.value}
+                title={s.label}
+                className="flex min-h-11 flex-1 cursor-pointer items-center justify-center px-2.5 font-mono text-xs tracking-wider whitespace-nowrap text-bone/70 uppercase transition-colors not-last:border-r not-last:border-ink-line hover:bg-ink-raised hover:text-bone has-checked:bg-bone has-checked:font-bold has-checked:text-ink has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-volt sm:px-3.5"
+              >
+                <input
+                  type="radio"
+                  name="bike-sort"
+                  value={s.value}
+                  checked={sort === s.value}
+                  onChange={() => changeSort(s.value)}
+                  className="sr-only"
+                />
+                <span aria-hidden>{s.short}</span>
+                <span className="sr-only">{s.label}</span>
+              </label>
+            ))}
+          </fieldset>
         </div>
       </div>
 
@@ -109,9 +126,21 @@ export default function CategoryPage() {
           <p className="py-24 text-center text-lg text-bone/60">Nothing matches “{query}”.</p>
         ) : (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {bikes.map((p, i) => (
-              <BikeCard key={p.id} product={p} priority={i < 4} />
-            ))}
+            <AnimatePresence initial={false} mode="popLayout">
+              {bikes.map((p, i) => (
+                <motion.div
+                  key={p.id}
+                  layout
+                  initial={{ opacity: 0, scale: 0.97 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.97 }}
+                  transition={{ duration: 0.4, ease: [0.2, 0.9, 0.1, 1] }}
+                  className="flex *:flex-1"
+                >
+                  <BikeCard product={p} priority={i < 4} />
+                </motion.div>
+              ))}
+            </AnimatePresence>
           </div>
         )}
       </div>

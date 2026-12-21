@@ -14,8 +14,8 @@ export default function PurchaseCancelPage() {
       </h1>
       <p className="mt-6 max-w-md text-lg text-bone/70">No payment was taken. Your bikes are still in your cart whenever you&rsquo;re ready.</p>
       <div className="mt-10 flex flex-wrap gap-3">
-        <Link to="/cart" className={button.primary}>Back to cart</Link>
-        <Link to="/category/all" className={button.secondary}>Keep browsing</Link>
+        <Link viewTransition to="/cart" className={button.primary}>Back to cart</Link>
+        <Link viewTransition to="/category/all" className={button.secondary}>Keep browsing</Link>
       </div>
     </section>
   );
