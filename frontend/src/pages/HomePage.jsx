@@ -76,8 +76,8 @@ function Hero({ featured, loading }) {
             <span className="text-volt">No noise.</span>
           </h1>
           <p className="mt-8 max-w-md text-lg text-bone/75">
-            Dirt bikes, pit bikes and e-motos from the brands moving the sport, from a 2kW first bike to
-            25kW of race-bred mid drive.
+            Dirt bikes, pit bikes and e-motos from the brands moving the sport, from a first bike for the
+            youngest riders to full-size electric motocross.
           </p>
           <div className="mt-10 flex flex-wrap gap-3">
             <Link viewTransition to="/category/all" className={button.primary}>
@@ -178,7 +178,7 @@ function PowerLadder({ bikes }) {
             by kilowatt
           </h2>
           <p className="mt-6 max-w-sm text-bone/70">
-            Peak power on one scale, 0 to {MAX_KW} kW, so a pit bike and a race-bred e-moto sit side by side honestly.
+            Peak power on one scale, 0 to {MAX_KW} kW, so a pit bike and a race-bred e-moto sit side by side honestly. Full-size motocross runs off the end.
           </p>
           <Link viewTransition to="/category/all" className={`${button.secondary} mt-8`}>
             Full line-up <LuArrowRight aria-hidden />
@@ -198,7 +198,7 @@ function PowerLadder({ bikes }) {
                 <div className="col-span-3 flex items-center gap-3 sm:col-span-1">
                   <span className="relative h-2 flex-1 bg-bone/10">
                     <span
-                      className="absolute inset-y-0 left-0 origin-left bg-volt transition-transform duration-500 ease-snap group-hover:scale-x-[1.02]"
+                      className={`absolute inset-y-0 left-0 origin-left transition-transform duration-500 ease-snap group-hover:scale-x-[1.02] ${kw > MAX_KW ? "bg-signal" : "bg-volt"}`}
                       style={{ width: `${(Math.min(kw, MAX_KW) / MAX_KW) * 100}%` }}
                     />
                   </span>
