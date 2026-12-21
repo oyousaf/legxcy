@@ -13,6 +13,9 @@
   --color-ink-deep: #001f1c;
   --color-ink-raised: #0b4641;
   --color-ink-line: #1d5a54;
+  /* Opaque mixes of ink-deep over ink, so panels hide the snow behind them. */
+  --color-ink-panel: color-mix(in oklab, #001f1c 60%, #003632);
+  --color-ink-card: color-mix(in oklab, #001f1c 40%, #003632);
   --color-bone: #ecebe4;
   --color-bone-dim: #d9d7cc;
   --color-volt: #d4ff3a;

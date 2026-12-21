@@ -8,7 +8,7 @@ export default function AuthShell({ kicker, title, children, footer }) {
         <h1 className="display mt-4 text-[clamp(4rem,11vw,9.5rem)]">{title}</h1>
       </div>
       <div className="lg:col-span-5 lg:col-start-8">
-        <div className="border border-ink-line bg-ink-deep/60 p-6 sm:p-8">{children}</div>
+        <div className="border border-ink-line bg-ink-panel p-6 sm:p-8">{children}</div>
         <p className="mt-5 text-sm text-bone/65">{footer}</p>
       </div>
     </section>

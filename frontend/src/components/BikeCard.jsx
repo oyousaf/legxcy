@@ -14,7 +14,7 @@ export default function BikeCard({ product, priority = false }) {
   const chips = [volts && `${volts}V`, ah ? `${ah}Ah` : kwh && `${kwh}kWh`, product.category === "mid" ? "Mid drive" : "Hub drive"].filter(Boolean);
 
   return (
-    <article className="group relative flex flex-col border border-ink-line bg-ink-deep/40 transition-colors duration-300 hover:border-bone/40">
+    <article className="group relative flex flex-col border border-ink-line bg-ink-card transition-colors duration-300 hover:border-bone/40">
       <BikeStage
         src={product.image}
         alt=""

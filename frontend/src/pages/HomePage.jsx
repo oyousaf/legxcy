@@ -90,7 +90,7 @@ function Hero({ featured, loading }) {
         </div>
 
         <div className="lg:col-span-7">
-          <div className="border border-ink-line bg-ink-deep/60">
+          <div className="border border-ink-line bg-ink-panel">
             <div className="flex items-center justify-between border-b border-ink-line px-4 py-3 font-mono text-xs tracking-[0.14em] text-bone/60 uppercase">
               <span>Featured machine</span>
               <span className="tabular" aria-hidden>

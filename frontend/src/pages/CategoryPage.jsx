@@ -119,7 +119,7 @@ export default function CategoryPage() {
         {status !== "ready" ? (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" aria-hidden>
             {Array.from({ length: 8 }, (_, i) => (
-              <div key={i} className="aspect-3/4 animate-pulse border border-ink-line bg-ink-deep/60" />
+              <div key={i} className="aspect-3/4 animate-pulse border border-ink-line bg-ink-panel" />
             ))}
           </div>
         ) : bikes.length === 0 ? (

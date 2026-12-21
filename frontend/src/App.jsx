@@ -8,6 +8,7 @@ import Header from "./components/Header";
 import Footer from "./components/Footer";
 import Loader from "./components/Loader";
 import ScrollTopButton from "./components/ScrollTopButton";
+import Snowfall from "./components/Snowfall";
 
 import { useUserStore } from "./stores/useUserStore";
 import { useCartStore } from "./stores/useCartStore";
@@ -36,8 +37,9 @@ export default function App() {
       >
         Skip to content
       </a>
+      <Snowfall />
       <Header />
-      <main id="main" tabIndex={-1} className="min-h-screen pt-16 outline-hidden">
+      <main id="main" tabIndex={-1} className="relative z-10 min-h-screen pt-16 outline-hidden">
         <Suspense fallback={<Loader />}>
           <Outlet />
         </Suspense>

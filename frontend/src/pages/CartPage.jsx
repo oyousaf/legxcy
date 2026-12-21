@@ -131,7 +131,7 @@ function Summary() {
   };
 
   return (
-    <div className="border border-ink-line bg-ink-deep/60 p-6">
+    <div className="border border-ink-line bg-ink-panel p-6">
       <h2 className="font-mono text-xs tracking-[0.18em] text-bone/55 uppercase">Summary</h2>
       <dl className="mt-4 space-y-2 font-mono text-sm tabular">
         <div className="flex justify-between"><dt className="text-bone/70">Subtotal</dt><dd>{formatPrice(subtotal, { pence: true })}</dd></div>
