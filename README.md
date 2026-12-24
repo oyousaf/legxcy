@@ -31,7 +31,18 @@ A full-stack e-commerce shop for electric dirt bikes, pit bikes and e-motos: Sur
 ## 🗂️ Structure
 
 - `frontend/`: the React app, deployed on Vercel. It talks to Supabase directly for products, cart, coupons and auth.
-- `supabase/functions/api/`: an Edge Function that handles Stripe checkout sessions, order confirmation and the webhook. Vercel rewrites `/api/*` to it, and the Vite dev server proxies it the same way.
+- `supabase/functions/api/`: an Edge Function that handles Stripe checkout sessions, vouchers, order confirmation, the webhook and the sitemap. Vercel rewrites `/api/*` to it, and the Vite dev server proxies it the same way.
+- `supabase/migrations/`: the access rules for customer profiles and vouchers.
+
+---
+
+## 🧪 Tests
+
+Run `npm test` in `frontend/`. GitHub runs the same tests on every push. They cover:
+
+- **Checkout:** prices come from the database, bad carts are refused, vouchers work once, and an order is saved once however it's reported
+- **Access rules:** the real migrations run in an in-memory Postgres, checking what a visitor, a customer and an admin can each see and change
+- **Listings:** specs, power classes, prices and sorting
 
 ---
 

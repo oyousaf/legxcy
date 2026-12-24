@@ -6,8 +6,14 @@ import tailwindcss from "@tailwindcss/vite";
 // Vercel rewrite in vercel.json does in production.
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  test: { include: ["tests/**/*.test.js"] },
   server: {
     proxy: {
+      "/sitemap.xml": {
+        target: "https://gahuehdogqiaikmhtrkj.supabase.co",
+        changeOrigin: true,
+        rewrite: () => "/functions/v1/api/sitemap.xml",
+      },
       "/api": {
         target: "https://gahuehdogqiaikmhtrkj.supabase.co",
         changeOrigin: true,
