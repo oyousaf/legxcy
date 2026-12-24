@@ -51,7 +51,7 @@ export default function PurchaseSuccessPage() {
       {state.status === "done" && (
         <>
           <h1 className="display text-[clamp(4.5rem,15vw,14rem)]">Fully charged</h1>
-          <p className="mt-5 text-lg">Test order saved. No money was taken and no bike will be sent. YouYou&rsquo;ll find the order under your name in the menu.rsquo;ll find the order in your account, from the menu.</p>
+          <p className="mt-5 text-lg">Test order saved. No money was taken and no bike will be sent. You&rsquo;ll find the order in your account, from the menu.</p>
           <ChargeBar full />
           <dl className="mt-8 flex flex-wrap gap-x-14 gap-y-4 text-lg">
             {state.orderId && (
