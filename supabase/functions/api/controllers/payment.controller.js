@@ -1,226 +1,167 @@
 import { supabase } from "../lib/supabase.js";
-import { verifyStripeSignature } from "../lib/stripe-verify.js";
-import { getRawBody } from "../lib/getRawBody.js";
+import { cryptoProvider, stripe } from "../lib/stripe.js";
 
-const STRIPE_KEY = Deno.env.get("STRIPE_SECRET_KEY");
 const WEBHOOK_SECRET = Deno.env.get("STRIPE_WEBHOOK_SECRET");
 const CLIENT_URL = Deno.env.get("CLIENT_URL");
+const MAX_QUANTITY = 20;
+const MAX_LINES = 40; // Stripe allows 50 metadata keys, one of which each line uses.
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
+// A problem the customer can act on, as opposed to a server fault.
+class CheckoutError extends Error {}
+
+// The browser only says which bikes and how many. Names, photos and prices are
+// always read from the database, so an edited request can't change what's charged.
+async function priceCart(requested) {
+  if (!Array.isArray(requested) || requested.length === 0) throw new CheckoutError("Your cart is empty.");
+  if (requested.length > MAX_LINES) throw new CheckoutError("That's too many different bikes for one order.");
+
+  const quantities = new Map();
+  for (const item of requested) {
+    const id = item?.id;
+    const quantity = item?.quantity;
+    if (!UUID.test(id) || !Number.isInteger(quantity) || quantity < 1) throw new CheckoutError("Something in your cart isn't valid.");
+    quantities.set(id, (quantities.get(id) ?? 0) + quantity);
+  }
+  if ([...quantities.values()].some((q) => q > MAX_QUANTITY)) throw new CheckoutError(`You can order up to ${MAX_QUANTITY} of each bike.`);
+
+  const { data, error } = await supabase
+    .from("products")
+    .select("id, name, price, image")
+    .in("id", [...quantities.keys()]);
+  if (error) throw error;
+  if (data.length !== quantities.size) throw new CheckoutError("A bike in your cart is no longer for sale. Remove it and try again.");
+
+  return data.map((p) => ({ ...p, price: Number(p.price), quantity: quantities.get(p.id) }));
+}
+
+async function findCoupon(code, userId) {
+  if (!code) return null;
+  const { data, error } = await supabase
+    .from("coupons")
+    .select("code, discountPercentage, expirationDate")
+    .eq("code", String(code))
+    .eq("userId", userId)
+    .eq("isActive", true)
+    .maybeSingle();
+  if (error) throw error;
+  const expired = data?.expirationDate && new Date(data.expirationDate) < new Date();
+  if (!data || expired) throw new CheckoutError("That code isn't valid any more. Remove it and try again.");
+  return data;
+}
 
 export const createCheckoutSession = async (req, res) => {
   try {
-    console.log("↪️ Incoming createCheckoutSession");
+    if (!CLIENT_URL) throw new Error("Missing CLIENT_URL");
+    const { products, couponCode } = req.body ?? {};
+    const userId = req.user.id;
 
-    const { products, couponCode } = req.body || {};
-    const userId = req.user?.id;
+    const bikes = await priceCart(products);
+    const coupon = await findCoupon(couponCode, userId);
+    const discount = coupon && (await stripe.coupons.create({ percent_off: coupon.discountPercentage, duration: "once" }));
 
-    if (!STRIPE_KEY || !CLIENT_URL) {
-      console.error("❌ Missing Stripe ENV vars");
-      return res.status(500).json({ error: "Server misconfiguration" });
-    }
-
-    if (!userId) {
-      console.warn("❌ No user ID found in request");
-      return res.status(401).json({ error: "Unauthorized." });
-    }
-
-    if (!Array.isArray(products) || products.length === 0) {
-      return res.status(400).json({ error: "Invalid or empty products array" });
-    }
-
-    const line_items = products.reduce((acc, product, i) => {
-      acc[`line_items[${i}][price_data][currency]`] = "gbp";
-      acc[`line_items[${i}][price_data][product_data][name]`] = product.name;
-      acc[`line_items[${i}][price_data][product_data][images][0]`] =
-        product.image;
-      acc[`line_items[${i}][price_data][unit_amount]`] = Math.round(
-        product.price * 100
-      );
-      acc[`line_items[${i}][quantity]`] = product.quantity || 1;
-      return acc;
-    }, {});
-
-    let couponParams = {};
-    if (couponCode) {
-      const { data: coupon, error: couponErr } = await supabase
-        .from("coupons")
-        .select("*")
-        .eq("code", couponCode)
-        .eq("userId", userId)
-        .eq("isActive", true)
-        .single();
-
-      if (couponErr) {
-        console.warn("⚠️ No valid coupon found");
-      }
-
-      if (coupon?.discountPercentage) {
-        const couponRes = await fetch("https://api.stripe.com/v1/coupons", {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${STRIPE_KEY}`,
-            "Content-Type": "application/x-www-form-urlencoded",
-          },
-          body: new URLSearchParams({
-            percent_off: coupon.discountPercentage.toString(),
-            duration: "once",
-          }),
-        });
-
-        const stripeCoupon = await couponRes.json();
-        if (stripeCoupon?.id) {
-          couponParams["discounts[0][coupon]"] = stripeCoupon.id;
-        } else {
-          console.warn("⚠️ Failed to create Stripe coupon");
-        }
-      }
-    }
-
-    const body = new URLSearchParams({
-      "payment_method_types[]": "card",
-      mode: "payment",
-      success_url: `${CLIENT_URL}/purchase-success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${CLIENT_URL}/purchase-cancel`,
-      "metadata[userId]": userId,
-      "metadata[couponCode]": couponCode || "",
-      "metadata[products]": JSON.stringify(
-        products.map((p) => ({
-          id: p.id,
-          quantity: p.quantity,
-          price: p.price,
-        }))
-      ),
-      ...line_items,
-      ...couponParams,
+    const metadata = { userId, couponCode: coupon?.code ?? "" };
+    bikes.forEach((b, i) => {
+      metadata[`item_${i}`] = JSON.stringify({ id: b.id, quantity: b.quantity, price: b.price });
     });
 
-    const sessionRes = await fetch(
-      "https://api.stripe.com/v1/checkout/sessions",
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${STRIPE_KEY}`,
-          "Content-Type": "application/x-www-form-urlencoded",
+    const session = await stripe.checkout.sessions.create({
+      mode: "payment",
+      allowed_payment_method_types: ["card"],
+      line_items: bikes.map((b) => ({
+        quantity: b.quantity,
+        price_data: {
+          currency: "gbp",
+          unit_amount: Math.round(b.price * 100),
+          product_data: { name: b.name, images: b.image ? [b.image] : [] },
         },
-        body,
-      }
-    );
+      })),
+      ...(discount && { discounts: [{ coupon: discount.id }] }),
+      success_url: `${CLIENT_URL}/purchase-success?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${CLIENT_URL}/purchase-cancel`,
+      metadata,
+    });
 
-    const session = await sessionRes.json();
-
-    if (session.error || !session.id) {
-      console.error("❌ Stripe session error:", session.error);
-      return res.status(500).json({ error: "Failed to create Stripe session" });
-    }
-
-    console.log("✅ Checkout session created:", session.id);
-    return res.status(200).json({ id: session.id });
+    return res.status(200).json({ id: session.id, url: session.url });
   } catch (error) {
-    console.error("❌ Fatal error creating checkout session:", error);
-    return res.status(500).json({ error: "Checkout session failed" });
+    if (error instanceof CheckoutError) return res.status(400).json({ error: error.message });
+    console.error("Checkout session failed:", error);
+    return res.status(500).json({ error: "Couldn't start checkout. Please try again." });
   }
 };
 
+// Saves the order once, however many times it's called: both the success page
+// and the webhook end up here.
+async function recordOrder(session) {
+  const { userId, couponCode, ...rest } = session.metadata;
+
+  const products = Object.keys(rest)
+    .filter((key) => key.startsWith("item_"))
+    .map((key) => JSON.parse(rest[key]));
+
+  const { data, error } = await supabase
+    .from("orders")
+    .upsert(
+      {
+        userId,
+        products: JSON.stringify(products),
+        totalAmount: session.amount_total / 100,
+        stripeSessionId: session.id,
+        createdAt: new Date(session.created * 1000).toISOString(),
+      },
+      { onConflict: "stripeSessionId" }
+    )
+    .select("id")
+    .single();
+  if (error) throw error;
+
+  if (couponCode) {
+    const { error: couponError } = await supabase.from("coupons").update({ isActive: false }).eq("code", couponCode).eq("userId", userId);
+    if (couponError) throw couponError;
+  }
+  return data.id;
+}
+
 export const checkoutSuccess = async (req, res) => {
   try {
-    const { sessionId } = req.body;
-    if (!sessionId) return res.status(400).json({ error: "Missing sessionId" });
+    const { sessionId } = req.body ?? {};
+    if (typeof sessionId !== "string" || !sessionId.startsWith("cs_")) return res.status(400).json({ error: "Missing sessionId" });
 
-    const sessionRes = await fetch(
-      `https://api.stripe.com/v1/checkout/sessions/${sessionId}`,
-      {
-        headers: {
-          Authorization: `Bearer ${STRIPE_KEY}`,
-        },
-      }
-    );
+    const session = await stripe.checkout.sessions.retrieve(sessionId);
+    if (session.metadata?.userId !== req.user.id) return res.status(404).json({ error: "We couldn't find that order." });
+    if (session.payment_status === "unpaid") return res.status(400).json({ error: "Payment not completed." });
 
-    const session = await sessionRes.json();
-
-    if (session.payment_status !== "paid") {
-      return res.status(400).json({ message: "Payment not completed." });
-    }
-
-    const { userId, couponCode } = session.metadata || {};
-    if (!userId)
-      return res
-        .status(400)
-        .json({ message: "Missing userId in session metadata." });
-
-    if (couponCode) {
-      await supabase
-        .from("coupons")
-        .update({ isActive: false })
-        .eq("code", couponCode)
-        .eq("userId", userId);
-    }
-
-    const products = JSON.parse(session.metadata.products || "[]");
-
-    const { data: order, error } = await supabase
-      .from("orders")
-      .upsert(
-        [
-          {
-            userId,
-            products: JSON.stringify(products),
-            totalAmount: session.amount_total / 100,
-            stripeSessionId: session.id,
-            createdAt: new Date().toISOString(),
-          },
-        ],
-        { onConflict: "stripeSessionId" }
-      )
-      .select()
-      .single();
-
-    if (error) throw error;
-
-    return res.status(200).json({ success: true, orderId: order.id });
+    return res.status(200).json({ success: true, orderId: await recordOrder(session) });
   } catch (error) {
-    console.error("❌ Checkout success error:", error);
-    return res.status(500).json({ error: error.message });
+    console.error("Checkout success failed:", error);
+    return res.status(500).json({ error: "We couldn't confirm that payment." });
   }
 };
 
 export const stripeWebhook = async (req, res) => {
+  let event;
   try {
-    const sig = req.headers["stripe-signature"];
-    const rawBody = await getRawBody(req);
-    const event = await verifyStripeSignature(rawBody, sig, WEBHOOK_SECRET);
+    event = await stripe.webhooks.constructEventAsync(
+      new TextDecoder().decode(req.body),
+      req.headers["stripe-signature"],
+      WEBHOOK_SECRET,
+      undefined,
+      cryptoProvider
+    );
+  } catch (error) {
+    console.error("Webhook signature rejected:", error.message);
+    return res.status(400).json({ error: "Invalid signature" });
+  }
 
-    if (event.type === "checkout.session.completed") {
-      const session = event.data.object;
-      const { userId, couponCode } = session.metadata || {};
-
-      if (couponCode) {
-        await supabase
-          .from("coupons")
-          .update({ isActive: false })
-          .eq("code", couponCode)
-          .eq("userId", userId);
-      }
-
-      if (userId && session.amount_total) {
-        const products = JSON.parse(session.metadata.products || "[]");
-
-        await supabase.from("orders").upsert(
-          [
-            {
-              userId,
-              products: JSON.stringify(products),
-              totalAmount: session.amount_total / 100,
-              stripeSessionId: session.id,
-              createdAt: new Date().toISOString(),
-            },
-          ],
-          { onConflict: "stripeSessionId" }
-        );
-      }
+  try {
+    const session = event.data.object;
+    if (event.type === "checkout.session.completed" && session.payment_status !== "unpaid" && session.metadata?.userId) {
+      await recordOrder(session);
     }
-
     return res.status(200).json({ received: true });
   } catch (error) {
-    console.error("❌ Stripe webhook error:", error);
-    return res.status(400).json({ error: "Webhook error" });
+    // A 500 makes Stripe retry later.
+    console.error("Webhook failed:", error);
+    return res.status(500).json({ error: "Webhook error" });
   }
 };

@@ -1,3 +1,8 @@
 {
-  "imports": {}
+  "imports": {
+    "@supabase/supabase-js": "npm:@supabase/supabase-js@2.121.0",
+    "cors": "npm:cors@2.8.6",
+    "express": "npm:express@5.3.0",
+    "stripe": "npm:stripe@23.4.0"
+  }
 }

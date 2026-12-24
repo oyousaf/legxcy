@@ -11,7 +11,7 @@ A full-stack e-commerce shop for electric dirt bikes, pit bikes and e-motos: Sur
 - Four colour-coded power classes, with filters by class and drive, and specs parsed from each listing
 - Supabase auth with customer and admin roles
 - Admin dashboard: add, edit, feature and remove bikes (including photo uploads), plus sales analytics
-- Vouchers and gift cards at checkout
+- Vouchers and gift cards at checkout, with every price read from the database on the server
 - Responsive, keyboard-accessible and respectful of reduced motion
 
 ---

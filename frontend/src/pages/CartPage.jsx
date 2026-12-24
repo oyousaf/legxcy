@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router";
 import { LuMinus, LuPlus, LuX, LuArrowRight } from "react-icons/lu";
 import toast from "react-hot-toast";
-import { loadStripe } from "@stripe/stripe-js";
 import { supabase } from "../lib/supabase";
 import { formatPrice, parseBike, powerClass, sortBikes } from "../lib/bike";
 import { button, field, label, textLink } from "../lib/ui";
@@ -12,10 +11,6 @@ import { useProductStore } from "../stores/useProductStore";
 import BikeCutout from "../components/BikeCutout";
 import BikeWall from "../components/BikeWall";
 import Seo from "../components/Seo";
-
-const stripePromise = loadStripe(
-  "pk_test_51Nlrp0A9BSuAkHfX3E7SUPOcMzmJuMkku6WWMsa9wydvFQ685G8Q4KXYtHorBXCV6geXrFKjZPuzuAeNBQVtcsOR001WipQOgF"
-);
 
 export default function CartPage() {
   const { cart, loading } = useCartStore();
@@ -109,13 +104,11 @@ function Summary() {
       const res = await fetch("/api/payments/create-checkout-session", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${session?.access_token}` },
-        body: JSON.stringify({ products: cart, couponCode: coupon?.code ?? null }),
+        body: JSON.stringify({ products: cart.map(({ id, quantity }) => ({ id, quantity })), couponCode: coupon?.code ?? null }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.id) throw new Error(data.error || "Couldn't start checkout");
-      const stripe = await stripePromise;
-      const { error } = await stripe.redirectToCheckout({ sessionId: data.id });
-      if (error) throw error;
+      if (!res.ok || !data.url) throw new Error(data.error || "Couldn't start checkout");
+      window.location.assign(data.url);
     } catch (error) {
       toast.error(error.message || "Checkout failed");
       setBusy(false);

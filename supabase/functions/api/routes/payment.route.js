@@ -1,4 +1,4 @@
-import express from "npm:express@4.18.2";
+import express from "express";
 import { protectRoute } from "../middleware/auth.middleware.js";
 import {
   checkoutSuccess,
