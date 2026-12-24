@@ -32,6 +32,8 @@ const router = createBrowserRouter([
       { path: "bike/:id", lazy: page(() => import("./pages/ProductPage")) },
       { path: "login", lazy: page(() => import("./pages/LoginPage")) },
       { path: "signup", lazy: page(() => import("./pages/SignupPage")) },
+      { path: "forgot-password", lazy: page(() => import("./pages/ForgotPasswordPage")) },
+      { path: "reset-password", lazy: page(() => import("./pages/ResetPasswordPage")) },
       { path: "cart", lazy: page(() => import("./pages/CartPage"), "user") },
       { path: "purchase-success", lazy: page(() => import("./pages/PurchaseSuccessPage"), "user") },
       { path: "purchase-cancel", lazy: page(() => import("./pages/PurchaseCancelPage"), "user") },
@@ -40,6 +42,9 @@ const router = createBrowserRouter([
     ],
   },
 ]);
+
+// Each page brings its own description and share tags, so drop the static ones.
+document.querySelectorAll("[data-fallback]").forEach((tag) => tag.remove());
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>

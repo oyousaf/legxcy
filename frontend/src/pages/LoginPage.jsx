@@ -41,6 +41,12 @@ export default function LoginPage() {
         <div>
           <label htmlFor="password" className={label}>Password</label>
           <input id="password" type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className={field} />
+          {/* Local only until Supabase can email visitors: its built-in sender refuses them. */}
+          {import.meta.env.DEV && (
+            <Link viewTransition to="/forgot-password" className={`${textLink} mt-1 inline-flex min-h-11 items-center text-sm`}>
+              Forgot your password?
+            </Link>
+          )}
         </div>
         <button type="submit" disabled={loading} className={`${button.primary} w-full`}>
           {loading ? "Logging in…" : "Log in"}

@@ -4,11 +4,13 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Legxcy | High-Performance Electric Bikes</title>
+    <!-- Tags marked data-fallback are for crawlers that don't run JavaScript.
+         main.jsx removes them, because every page renders its own (Seo.jsx). -->
     <meta
+      data-fallback
       name="description"
       content="Electric dirt bikes, pit bikes and e-motos from Sur-Ron, Talaria, E Ride Pro, Altis and more, ranked by power and priced in pounds."
     />
-    <link rel="canonical" href="https://legxcy.uk/" />
 
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
@@ -21,16 +23,15 @@
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="en_GB" />
     <meta property="og:site_name" content="Legxcy" />
-    <meta property="og:url" content="https://legxcy.uk/" />
-    <meta property="og:title" content="Legxcy | High-Performance Electric Bikes" />
-    <meta property="og:description" content="Electric dirt bikes, pit bikes and e-motos, ranked by power and priced in pounds." />
-    <meta property="og:image" content="https://legxcy.uk/og.jpg" />
+    <meta data-fallback property="og:title" content="Legxcy | High-Performance Electric Bikes" />
+    <meta data-fallback property="og:description" content="Electric dirt bikes, pit bikes and e-motos, ranked by power and priced in pounds." />
+    <meta data-fallback property="og:image" content="https://legxcy.uk/og.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Legxcy | High-Performance Electric Bikes" />
-    <meta name="twitter:description" content="Electric dirt bikes, pit bikes and e-motos, ranked by power and priced in pounds." />
-    <meta name="twitter:image" content="https://legxcy.uk/og.jpg" />
+    <meta data-fallback name="twitter:title" content="Legxcy | High-Performance Electric Bikes" />
+    <meta data-fallback name="twitter:description" content="Electric dirt bikes, pit bikes and e-motos, ranked by power and priced in pounds." />
+    <meta data-fallback name="twitter:image" content="https://legxcy.uk/og.jpg" />
 
     <script type="application/ld+json">
       {

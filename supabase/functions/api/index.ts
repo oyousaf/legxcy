@@ -1,10 +1,11 @@
-// Supabase Edge Function: Stripe checkout and vouchers. Products, cart and
+// Supabase Edge Function: Stripe checkout, vouchers and the sitemap. Products, cart and
 // auth are read and written by the frontend directly through supabase-js.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import express from "express";
 import cors from "cors";
 
 import paymentRoutes from "./routes/payment.route.js";
+import { sitemap } from "./controllers/sitemap.controller.js";
 import { stripeWebhook } from "./controllers/payment.controller.js";
 
 const app = express();
@@ -21,6 +22,7 @@ app.use(
 );
 app.use(express.json({ limit: "1mb" }));
 app.use("/api/payments", paymentRoutes);
+app.get("/api/sitemap.xml", sitemap);
 
 app.use((_req, res) => {
   res.status(404).json({ message: "Route not found" });

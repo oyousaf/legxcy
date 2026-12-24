@@ -37,9 +37,7 @@ export const useUserStore = create((set, get) => ({
       }
       await get().fetchProfile(user.id);
       set({ user, loading: false });
-      toast.success(
-        "Sign up successful! Please check your email to verify your account."
-      );
+      toast.success("You're in. Welcome to Legxcy!");
     } else {
       set({ loading: false });
       toast.error("No user returned from sign up");
@@ -63,6 +61,36 @@ export const useUserStore = create((set, get) => ({
     set({ user, loading: false });
     if (user) await get().fetchProfile(user.id);
     toast.success("Welcome back!");
+  },
+
+  // Both resolve true on success so the pages can move on.
+  requestPasswordReset: async (email) => {
+    set({ loading: true });
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
+    set({ loading: false });
+    if (error) {
+      toast.error(error.status === 429 ? "Too many tries. Wait a minute, then try again." : "We couldn't send that email. Please try again later.");
+      return false;
+    }
+    return true;
+  },
+
+  setPassword: async ({ password, confirmPassword }) => {
+    if (password !== confirmPassword) {
+      toast.error("Passwords do not match");
+      return false;
+    }
+    set({ loading: true });
+    const { error } = await supabase.auth.updateUser({ password });
+    set({ loading: false });
+    if (error) {
+      toast.error(error.message || "Could not save your new password");
+      return false;
+    }
+    toast.success("Password changed");
+    return true;
   },
 
   logout: async () => {
