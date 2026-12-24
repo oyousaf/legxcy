@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { AnimatePresence, motion } from "motion/react";
 import { LuArrowRight } from "react-icons/lu";
 import { DRIVES, POWER_CLASSES, batteryText, formatPrice, parseBike, powerClass, sortBikes } from "../lib/bike";
+import { photoSet } from "../lib/photo";
 import { button, textLink } from "../lib/ui";
 import { useGround } from "../lib/useGround";
 import { useProductStore } from "../stores/useProductStore";
@@ -13,6 +14,7 @@ import Seo from "../components/Seo";
 
 // Where the throttle rests on load: the Falcon GT.
 const START_KW = 16;
+const HERO_SIZES = "(min-width: 1024px) 55vw, 92vw";
 
 export default function HomePage() {
   const products = useProductStore((s) => s.products);
@@ -67,7 +69,9 @@ function Throttle({ bikes }) {
   const preload = () => {
     if (preloaded.current) return;
     preloaded.current = true;
-    for (const b of bikes) new Image().src = b.image;
+    for (const b of bikes) {
+      Object.assign(new Image(), { sizes: HERO_SIZES, srcset: photoSet(b.image) ?? "", src: b.image });
+    }
   };
 
   const change = (e) => {
@@ -112,7 +116,7 @@ function Throttle({ bikes }) {
                 transition={{ duration: 0.38, ease: [0.2, 0.9, 0.1, 1] }}
                 className="absolute inset-0"
               >
-                <BikeCutout src={bike.image} alt={specs.model} priority className="absolute inset-x-0 bottom-0 mx-auto h-[88%] w-[94%]" />
+                <BikeCutout src={bike.image} alt={specs.model} priority sizes={HERO_SIZES} className="absolute inset-x-0 bottom-0 mx-auto h-[88%] w-[94%]" />
               </motion.div>
             )}
           </AnimatePresence>
@@ -203,6 +207,7 @@ function Classes({ bikes }) {
               <p className="mt-1 max-w-64 text-ink/85">{c.blurb}</p>
               <BikeCutout
                 src={face.image}
+                sizes="(min-width: 1280px) 30vw, (min-width: 640px) 55vw, 90vw"
                 className="absolute bottom-20 left-[14%] h-[46%] w-auto max-w-none sm:h-[50%] transition-transform duration-700 ease-snap group-hover:-translate-x-[9%] motion-reduce:transform-none"
               />
               <p className="relative mt-auto flex items-center justify-between gap-3 font-semibold">
@@ -221,8 +226,8 @@ function Classes({ bikes }) {
 
 // Photos live in /public so the motor marker always lines up with the picture.
 const DRIVE_ART = {
-  hub: { src: "/drive-hub.webp", width: 898, height: 563, x: 17, y: 73.5, size: 17 },
-  mid: { src: "/drive-mid.webp", width: 897, height: 517, x: 48, y: 69, size: 13 },
+  hub: { src: "/drive-hub.webp", small: "/drive-hub-600.webp", width: 898, height: 563, x: 17, y: 73.5, size: 17 },
+  mid: { src: "/drive-mid.webp", small: "/drive-mid-600.webp", width: 897, height: 517, x: 48, y: 69, size: 13 },
 };
 
 function Drives({ products }) {
@@ -240,7 +245,7 @@ function Drives({ products }) {
               <div key={key}>
                 <div className="flex aspect-8/5 items-end">
                 <div className="relative w-full">
-                  <img src={art.src} alt="" width={art.width} height={art.height} loading="lazy" className="h-auto w-full" />
+                  <img src={art.src} srcSet={`${art.small} 600w, ${art.src} 898w`} sizes="(min-width: 768px) 45vw, 92vw" alt="" width={art.width} height={art.height} loading="lazy" className="h-auto w-full" />
                   <span
                     aria-hidden
                     className="absolute aspect-square -translate-1/2 rounded-full border-[clamp(4px,0.6vw,9px)] border-trail"

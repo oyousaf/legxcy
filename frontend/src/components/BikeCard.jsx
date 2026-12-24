@@ -6,7 +6,7 @@ import BikeCutout from "./BikeCutout";
 
 // A tile in the wall: no gaps, no frame, just the class colour, the kW figure
 // and the bike standing in front of it. `alt` lifts every other tile a shade.
-export default function BikeCard({ product, priority = false, alt = false }) {
+export default function BikeCard({ product, priority = false, alt = false, heading: Heading = "h3" }) {
   const addToCart = useCartStore((s) => s.addToCart);
   const to = `/bike/${product.id}`;
   // Only the card being opened carries the shared name, so it morphs into the product page.
@@ -25,18 +25,19 @@ export default function BikeCard({ product, priority = false, alt = false }) {
           <p className={`race-number absolute top-[7cqw] left-[6cqw] flex items-start ${figure.length > 2 ? "text-[46cqw]" : "text-[60cqw]"}`}>
             {figure}
             <span className="sr-only"> kW peak power</span>
-            <span aria-hidden className="ml-[2cqw] text-[11cqw] tracking-normal">kW</span>
+            <span aria-hidden className="ml-[2cqw] text-[11cqw] tracking-normal text-ink">kW</span>
           </p>
         )}
         <BikeCutout
           src={product.image}
           priority={priority}
+          sizes={priority ? "(min-width: 1280px) 22vw, (min-width: 1024px) 30vw, 44vw" : undefined}
           style={morphing ? { viewTransitionName: "bike" } : undefined}
           className="absolute inset-x-[6%] bottom-0 mx-auto h-[70%] w-[88%] transition-transform duration-500 ease-snap group-hover:translate-x-[2.5%] motion-reduce:transform-none"
         />
       </div>
       <div className="flex flex-1 flex-col p-[6cqw] pt-[7cqw]">
-        <h3 className="display text-[clamp(1.35rem,9cqw,2.1rem)]">
+        <Heading className="display text-[clamp(1.35rem,9cqw,2.1rem)]">
           <Link
             viewTransition
             to={to}
@@ -44,7 +45,7 @@ export default function BikeCard({ product, priority = false, alt = false }) {
           >
             {model}
           </Link>
-        </h3>
+        </Heading>
         <p className="mt-2 text-sm text-ink/85">
           {[batteryText(specs), DRIVES[product.category]?.label.toLowerCase()].filter(Boolean).join(", ")}
         </p>

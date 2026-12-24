@@ -175,7 +175,7 @@ export default function CategoryPage() {
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.4, ease: [0.2, 0.9, 0.1, 1] }}
               >
-                <BikeCard product={p} priority={i < 4} alt={i % 2 === 1} />
+                <BikeCard heading="h2" product={p} priority={i < 4} alt={i % 2 === 1} />
               </motion.div>
             ))}
           </AnimatePresence>

@@ -75,6 +75,7 @@ function Product({ bike, products }) {
               src={bike.image}
               alt={model}
               priority
+              sizes="(min-width: 1024px) 58vw, 92vw"
               style={arriving ? { viewTransitionName: "bike" } : undefined}
               className="absolute inset-x-0 bottom-0 mx-auto h-[86%] w-[96%]"
             />

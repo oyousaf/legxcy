@@ -68,6 +68,8 @@
     --focus: var(--color-bone);
   }
 
+  html:has(dialog[open]) .page-toasts { visibility: hidden; }
+
   dialog { --focus: var(--color-ink); }
 
   body {

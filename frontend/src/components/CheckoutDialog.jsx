@@ -20,8 +20,7 @@ async function createSession({ cart, coupon }) {
 }
 
 // The last stop before Stripe: says plainly that this is a portfolio project
-// and hands over the card that works. Messages stay inside the dialog, because
-// toasts sit behind its backdrop.
+// and hands over the card that works.
 export default function CheckoutDialog({ onClose }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);

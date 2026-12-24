@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { LuX } from "react-icons/lu";
+import Toasts from "./Toasts";
 
 // Native modal <dialog>: focus trap, Escape and inert background for free.
 export default function Dialog({ title, onClose, children, width = "max-w-lg" }) {
@@ -29,6 +30,7 @@ export default function Dialog({ title, onClose, children, width = "max-w-lg" })
         </button>
       </div>
       <div className="px-6 py-5">{children}</div>
+      <Toasts />
     </dialog>
   );
 }
