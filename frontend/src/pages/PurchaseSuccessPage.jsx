@@ -51,7 +51,7 @@ export default function PurchaseSuccessPage() {
       {state.status === "done" && (
         <>
           <h1 className="display text-[clamp(4.5rem,15vw,14rem)]">Fully charged</h1>
-          <p className="mt-5 text-lg">Your order is confirmed. A confirmation is on its way to your inbox.</p>
+          <p className="mt-5 text-lg">Test order saved. No money was taken and no bike will be sent. YouYou&rsquo;ll find the order under your name in the menu.rsquo;ll find the order in your account, from the menu.</p>
           <ChargeBar full />
           <dl className="mt-8 flex flex-wrap gap-x-14 gap-y-4 text-lg">
             {state.orderId && (
@@ -60,10 +60,6 @@ export default function PurchaseSuccessPage() {
                 <dd>#{String(state.orderId).slice(0, 8).toUpperCase()}</dd>
               </div>
             )}
-            <div className="flex flex-col">
-              <dt className="font-bold">Delivery</dt>
-              <dd>3–5 working days</dd>
-            </div>
           </dl>
           <Link viewTransition to="/category/all" className={`${button.primary} mt-10 self-start`}>Keep browsing</Link>
         </>
@@ -71,7 +67,7 @@ export default function PurchaseSuccessPage() {
       {state.status === "error" && (
         <>
           <h1 className="display max-w-5xl text-[clamp(3.5rem,10vw,9rem)]">We couldn&rsquo;t confirm that order</h1>
-          <p className="mt-6 max-w-lg text-lg">{state.message} If you were charged, your order history will show it shortly.</p>
+          <p className="mt-6 max-w-lg text-lg">{state.message}</p>
           <Link viewTransition to="/cart" className={`${button.secondary} mt-10 self-start`}>Back to cart</Link>
         </>
       )}

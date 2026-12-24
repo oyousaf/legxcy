@@ -1,8 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router";
 import { LuMinus, LuPlus, LuX, LuArrowRight } from "react-icons/lu";
-import toast from "react-hot-toast";
-import { supabase } from "../lib/supabase";
 import { formatPrice, parseBike, powerClass, sortBikes } from "../lib/bike";
 import { button, field, label, textLink } from "../lib/ui";
 import { useGround } from "../lib/useGround";
@@ -10,6 +8,7 @@ import { useCartStore } from "../stores/useCartStore";
 import { useProductStore } from "../stores/useProductStore";
 import BikeCutout from "../components/BikeCutout";
 import BikeWall from "../components/BikeWall";
+import CheckoutDialog from "../components/CheckoutDialog";
 import Seo from "../components/Seo";
 
 export default function CartPage() {
@@ -94,26 +93,8 @@ function CartLine({ item }) {
 }
 
 function Summary() {
-  const { cart, coupon, subtotal, total } = useCartStore();
-  const [busy, setBusy] = useState(false);
-
-  const checkout = async () => {
-    setBusy(true);
-    try {
-      const { data: { session } } = await supabase.auth.getSession();
-      const res = await fetch("/api/payments/create-checkout-session", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${session?.access_token}` },
-        body: JSON.stringify({ products: cart.map(({ id, quantity }) => ({ id, quantity })), couponCode: coupon?.code ?? null }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.url) throw new Error(data.error || "Couldn't start checkout");
-      window.location.assign(data.url);
-    } catch (error) {
-      toast.error(error.message || "Checkout failed");
-      setBusy(false);
-    }
-  };
+  const { coupon, subtotal, total } = useCartStore();
+  const [paying, setPaying] = useState(false);
 
   return (
     <div className="rounded-2xl bg-ink p-6 text-white sm:p-7">
@@ -131,10 +112,11 @@ function Summary() {
           <dt>Total</dt><dd>{formatPrice(total, { pence: true })}</dd>
         </div>
       </dl>
-      <button type="button" onClick={checkout} disabled={busy} className={`${button.primary} mt-6 w-full bg-white! text-ink! hover:bg-starter! focus-visible:outline-white`}>
-        {busy ? "Opening checkout…" : "Checkout"} {!busy && <LuArrowRight aria-hidden />}
+      <button type="button" onClick={() => setPaying(true)} className={`${button.primary} mt-6 w-full bg-white! text-ink! hover:bg-starter! focus-visible:outline-white`}>
+        Checkout <LuArrowRight aria-hidden />
       </button>
       <p className="mt-3 text-center text-sm text-white/80">Payments by Stripe, in test mode.</p>
+      {paying && <CheckoutDialog onClose={() => setPaying(false)} />}
     </div>
   );
 }
