@@ -38,7 +38,7 @@ A full-stack e-commerce shop for electric dirt bikes, pit bikes and e-motos: Sur
 
 ## 🧪 Tests
 
-Run `npm test` in `frontend/`. GitHub runs the same tests on every push. They cover:
+Run `npm test` in `frontend/`. They cover:
 
 - **Checkout:** prices come from the database, bad carts are refused, vouchers work once, and an order is saved once however it's reported
 - **Access rules:** the real migrations run in an in-memory Postgres, checking what a visitor, a customer and an admin can each see and change
