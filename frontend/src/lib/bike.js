@@ -19,16 +19,28 @@ export function parseBike(name = "") {
   return { model, ...specs };
 }
 
-export const MAX_KW = 25;
+// Every bike belongs to one power class, and each class owns a colour (index.css).
+export const POWER_CLASSES = [
+  { key: "starter", label: "Starter", max: 4, range: "Up to 4 kW", blurb: "Light, low and easy to manage." },
+  { key: "trail", label: "Trail", max: 10, range: "5 to 10 kW", blurb: "Proper pace for woods and tracks." },
+  { key: "send", label: "Full send", max: 25, range: "11 to 25 kW", blurb: "The big names, with power to spare." },
+  { key: "race", label: "Race", max: Infinity, range: "Over 25 kW", blurb: "Full-size electric motocross." },
+];
+
+export const powerClass = (kw) => POWER_CLASSES.find((c) => (kw ?? 0) <= c.max);
+
+// "72 V, 40 Ah" or "360 V, 7.2 kWh": whatever the listing gives.
+export const batteryText = ({ volts, ah, kwh }) =>
+  [volts && `${volts} V`, ah ? `${ah} Ah` : kwh && `${kwh} kWh`].filter(Boolean).join(", ");
 
 export const DRIVES = {
   hub: {
-    label: "Hub drive",
+    label: "Hub-drive",
     blurb:
       "Motor in the rear wheel. Fewer moving parts, near-silent, almost no upkeep: the simple way to go electric.",
   },
   mid: {
-    label: "Mid drive",
+    label: "Mid-drive",
     blurb:
       "Motor at the centre of the frame, driving the chain. Lower weight, better balance and the torque to climb anything.",
   },

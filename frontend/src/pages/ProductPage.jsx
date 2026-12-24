@@ -1,13 +1,14 @@
 import { useMemo } from "react";
 import { Link, useParams, useViewTransitionState } from "react-router";
-import { LuArrowLeft, LuShoppingBag } from "react-icons/lu";
-import { DRIVES, formatPrice, parseBike, sortBikes } from "../lib/bike";
-import { button, eyebrow } from "../lib/ui";
+import { LuArrowLeft, LuPlus } from "react-icons/lu";
+import { DRIVES, formatPrice, parseBike, powerClass, sortBikes } from "../lib/bike";
+import { button, textLink } from "../lib/ui";
+import { useGround } from "../lib/useGround";
 import { useProductStore } from "../stores/useProductStore";
 import { useCartStore } from "../stores/useCartStore";
-import BikeStage from "../components/BikeStage";
-import BikeCard from "../components/BikeCard";
-import PowerMeter from "../components/PowerMeter";
+import BikeCutout from "../components/BikeCutout";
+import BikeWall from "../components/BikeWall";
+import PowerRamp from "../components/PowerRamp";
 import Loader from "../components/Loader";
 import Seo from "../components/Seo";
 import NotFoundPage from "./NotFoundPage";
@@ -15,92 +16,113 @@ import NotFoundPage from "./NotFoundPage";
 export default function ProductPage() {
   const { id } = useParams();
   const { products, status } = useProductStore();
-  const addToCart = useCartStore((s) => s.addToCart);
-  const arriving = useViewTransitionState(`/bike/${id}`);
   const bike = products.find((p) => p.id === id);
-
-  const similar = useMemo(() => {
-    if (!bike) return [];
-    const kw = parseBike(bike.name).kw ?? 0;
-    return sortBikes(products.filter((p) => p.id !== bike.id && p.category === bike.category), "power")
-      .sort((a, b) => Math.abs((parseBike(a.name).kw ?? 0) - kw) - Math.abs((parseBike(b.name).kw ?? 0) - kw))
-      .slice(0, 4);
-  }, [products, bike]);
 
   if (status !== "ready") return <Loader />;
   if (!bike) return <NotFoundPage />;
+  return <Product bike={bike} products={products} />;
+}
 
+function Product({ bike, products }) {
+  const addToCart = useCartStore((s) => s.addToCart);
+  const arriving = useViewTransitionState(`/bike/${bike.id}`);
   const { model, kw, volts, ah, kwh } = parseBike(bike.name);
+  const group = powerClass(kw);
   const drive = DRIVES[bike.category];
-  const rows = [
-    ["Peak power", kw ? `${kw} kW` : null],
-    ["Battery voltage", volts ? `${volts} V` : null],
-    ["Battery capacity", ah ? `${ah} Ah` : null],
-    ["Energy", kwh ? `${kwh} kWh` : volts && ah ? `${((volts * ah) / 1000).toFixed(1)} kWh` : null],
-    ["Weight", bike.weightKg ? `${Number(bike.weightKg)} kg (${Math.round(bike.weightKg * 2.20462)} lb)` : null],
-    ["Seat height", bike.seatHeightMm ? `${bike.seatHeightMm} mm (${(bike.seatHeightMm / 25.4).toFixed(1)} in)` : null],
-    ["Drive", drive?.label ?? bike.category],
+  useGround(group.key);
+
+  const byPower = useMemo(() => sortBikes(products.filter((p) => parseBike(p.name).kw), "power").reverse(), [products]);
+  const rank = byPower.length - byPower.findIndex((p) => p.id === bike.id);
+
+  const similar = useMemo(() => {
+    const gap = (p) => Math.abs((parseBike(p.name).kw ?? 0) - (kw ?? 0));
+    return products
+      .filter((p) => p.id !== bike.id && p.category === bike.category)
+      .sort((a, b) => gap(a) - gap(b))
+      .slice(0, 4);
+  }, [products, bike, kw]);
+
+  const energy = kwh ?? (volts && ah ? Number(((volts * ah) / 1000).toFixed(1)) : null);
+  const facts = [
+    ["Peak power", kw, "kW", kw && `${Math.round(kw * 1.341)} hp`],
+    ["Weight", bike.weightKg && Number(bike.weightKg), "kg", `${Math.round(bike.weightKg * 2.20462)} lb`],
+    ["Seat height", bike.seatHeightMm, "mm", `${(bike.seatHeightMm / 25.4).toFixed(1)} in`],
+    ["Energy", energy, "kWh", [volts && `${volts} V`, ah && `${ah} Ah`].filter(Boolean).join(", ")],
   ].filter(([, value]) => value);
+
+  const figure = kw ? String(kw) : "";
 
   return (
     <>
       <Seo title={model} description={bike.description || `${model}, ${formatPrice(bike.price)}.`} path={`/bike/${bike.id}`} image={bike.image} />
 
-      <div className="mx-auto max-w-360 px-4 pt-8 sm:px-8">
-        <Link viewTransition to={`/category/${bike.category}`} className="inline-flex min-h-11 items-center gap-2 font-mono text-xs tracking-wider text-bone/65 uppercase hover:text-volt">
-          <LuArrowLeft aria-hidden /> {drive?.label ?? "All"} machines
+      <section className="mx-auto max-w-400 px-4 pb-16 sm:px-8 lg:pb-24">
+        <Link viewTransition to={`/category/all?power=${group.key}`} className={`${textLink} inline-flex min-h-12 items-center gap-2`}>
+          <LuArrowLeft aria-hidden /> {group.label} bikes
         </Link>
-      </div>
 
-      <section className="mx-auto grid max-w-360 gap-10 px-4 pt-4 pb-20 sm:px-8 lg:grid-cols-12">
-        <BikeStage
-          src={bike.image}
-          alt={bike.name}
-          priority
-          className="aspect-4/3 border border-ink-line lg:col-span-7 lg:self-start"
-          style={arriving ? { viewTransitionName: "bike-stage" } : undefined}
-        />
-
-        <div className="lg:col-span-5">
-          <p className={eyebrow}>{drive?.label}</p>
-          <h1 className="display mt-3 text-[clamp(3rem,6.5vw,5.5rem)]">{model}</h1>
-          <p className="mt-6 font-mono text-4xl font-semibold tabular">{formatPrice(bike.price)}</p>
-          <p className="mt-1 font-mono text-xs tracking-wider text-bone/50 uppercase">Price inc. VAT</p>
-
-          <div className="mt-8 text-bone">
-            <p className="mb-2 font-mono text-[0.68rem] tracking-[0.16em] text-bone/50 uppercase">Power, on a 0–25 kW scale</p>
-            <PowerMeter kw={kw} size="lg" />
+        <div className="grid gap-x-14 gap-y-8 lg:grid-cols-[minmax(0,8fr)_minmax(0,5fr)]">
+          <div className="@container relative aspect-5/4 self-start lg:sticky lg:top-22 lg:aspect-auto lg:h-[calc(100svh-10rem)] lg:max-h-190">
+            {figure && (
+              <p
+                aria-hidden
+                className={`race-number absolute inset-x-0 top-[3%] text-center whitespace-nowrap ${figure.length > 2 ? "text-[56cqw]" : "text-[70cqw]"}`}
+              >
+                {figure}
+              </p>
+            )}
+            <BikeCutout
+              src={bike.image}
+              alt={model}
+              priority
+              style={arriving ? { viewTransitionName: "bike" } : undefined}
+              className="absolute inset-x-0 bottom-0 mx-auto h-[86%] w-[96%]"
+            />
           </div>
 
-          {bike.description && <p className="mt-8 text-lg leading-relaxed text-bone/80">{bike.description}</p>}
+          <div className="lg:py-4">
+            <h1 className="display text-[clamp(3rem,6vw,6rem)]">{model}</h1>
+            <p className="mt-5 text-4xl font-bold tabular">{formatPrice(bike.price)}</p>
+            <p className="mt-1 text-ink/85">Price includes VAT</p>
 
-          <button type="button" onClick={() => addToCart(bike)} className={`${button.primary} mt-8 w-full sm:w-auto sm:px-10`}>
-            <LuShoppingBag aria-hidden /> Add to cart
-          </button>
+            {bike.description && <p className="mt-6 max-w-xl text-lg leading-relaxed">{bike.description}</p>}
 
-          <dl className="mt-10 border-t border-ink-line">
-            {rows.map(([k, v]) => (
-              <div key={k} className="flex justify-between gap-4 border-b border-ink-line py-3">
-                <dt className="font-mono text-xs tracking-wider text-bone/55 uppercase">{k}</dt>
-                <dd className="font-mono text-sm tabular">{v}</dd>
+            <button type="button" onClick={() => addToCart(bike)} className={`${button.primary} mt-7 min-h-14 w-full text-lg sm:w-auto sm:px-10`}>
+              <LuPlus size={22} aria-hidden /> Add to cart
+            </button>
+
+            <dl className="mt-12 grid grid-cols-2 gap-x-8 gap-y-8">
+              {facts.map(([name, value, unit, note]) => (
+                <div key={name} className="flex flex-col">
+                  <dt className="font-semibold">{name}</dt>
+                  <dd className="mt-1">
+                    <span className="display text-6xl tabular sm:text-7xl">{value}</span>
+                    <span className="ml-1.5 text-xl font-semibold">{unit}</span>
+                    {note && <span className="mt-1 block text-ink/85">{note}</span>}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+
+            {rank > 0 && figure && (
+              <div className="mt-12">
+                <PowerRamp bikes={byPower} activeId={bike.id} className="h-20" />
+                <p className="mt-2.5 border-t-3 border-ink pt-2.5 font-semibold">
+                  {rank === 1 ? "The most powerful bike we list" : `Number ${rank} of ${byPower.length} for power`}
+                </p>
               </div>
-            ))}
-          </dl>
+            )}
+
+            {drive && (
+              <p className="mt-10 max-w-xl">
+                <strong className="font-bold">{drive.label}.</strong> {drive.blurb}
+              </p>
+            )}
+          </div>
         </div>
       </section>
 
-      {similar.length > 0 && (
-        <section className="border-t border-ink-line bg-ink-deep" aria-labelledby="similar-heading">
-          <div className="mx-auto max-w-360 px-4 py-20 sm:px-8">
-            <h2 id="similar-heading" className="display mb-10 text-5xl sm:text-7xl">Closest in power</h2>
-            <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-              {similar.map((p) => (
-                <BikeCard key={p.id} product={p} />
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
+      <BikeWall id="similar-heading" title="Closest in power" bikes={similar} />
     </>
   );
 }

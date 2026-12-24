@@ -7,7 +7,8 @@ A full-stack e-commerce shop for electric dirt bikes, pit bikes and e-motos: Sur
 ## 🚀 Capabilities
 
 - Catalogue → product page → cart → Stripe checkout → order history
-- Every bike on one 0–25 kW power scale, with a ranked power ladder and spec readouts parsed from each listing
+- Drag the home page throttle from 1 kW to 45 kW: the bike, its power figure and the page colour all follow
+- Four colour-coded power classes, with filters by class and drive, and specs parsed from each listing
 - Supabase auth with customer and admin roles
 - Admin dashboard: add, edit, feature and remove bikes (including photo uploads), plus sales analytics
 - Vouchers and gift cards at checkout

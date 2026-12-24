@@ -35,7 +35,7 @@ export default function AnalyticsPanel() {
     })();
   }, []);
 
-  if (error) return <p className="border border-signal/50 p-4 text-signal">Couldn&rsquo;t load analytics: {error}</p>;
+  if (error) return <p className="rounded-lg bg-alarm p-4 text-white">Couldn&rsquo;t load analytics: {error}</p>;
   if (!data) return <Loader className="min-h-80" label="Loading analytics" />;
 
   const tiles = [
@@ -47,50 +47,50 @@ export default function AnalyticsPanel() {
 
   return (
     <div className="space-y-8">
-      <dl className="grid grid-cols-2 border-t border-l border-ink-line lg:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-x-8 gap-y-8 lg:grid-cols-4">
         {tiles.map(([k, v]) => (
-          <div key={k} className="border-r border-b border-ink-line p-5">
-            <dt className="font-mono text-xs tracking-wider text-bone/55 uppercase">{k}</dt>
-            <dd className="mt-2 font-mono text-3xl font-semibold tabular">{v}</dd>
+          <div key={k} className="flex flex-col">
+            <dt className="font-semibold">{k}</dt>
+            <dd className="display mt-1 text-6xl tabular">{v}</dd>
           </div>
         ))}
       </dl>
 
-      <figure className="border border-ink-line p-5">
-        <figcaption className="mb-4 font-mono text-xs tracking-wider text-bone/55 uppercase">Revenue by day</figcaption>
+      <figure className="pt-4">
+        <figcaption className="mb-4 text-lg font-bold">Revenue by day</figcaption>
         {data.daily.length === 0 ? (
-          <p className="py-16 text-center text-bone/60">No orders yet.</p>
+          <p className="py-16 text-center text-ink/75">No orders yet.</p>
         ) : (
           <>
             <div className="h-72">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={data.daily} margin={{ top: 8, right: 8, bottom: 0, left: 8 }}>
-                  <CartesianGrid vertical={false} stroke="var(--color-ink-line)" />
-                  <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fill: "var(--color-bone)", opacity: 0.6, fontSize: 12 }} />
-                  <YAxis tickLine={false} axisLine={false} width={64} tickFormatter={(v) => formatPrice(v)} tick={{ fill: "var(--color-bone)", opacity: 0.6, fontSize: 12 }} />
+                  <CartesianGrid vertical={false} stroke="rgb(0 33 30 / 0.15)" />
+                  <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fill: "var(--color-ink)", fontSize: 13 }} />
+                  <YAxis tickLine={false} axisLine={false} width={64} tickFormatter={(v) => formatPrice(v)} tick={{ fill: "var(--color-ink)", fontSize: 13 }} />
                   <Tooltip
-                    cursor={{ fill: "var(--color-ink-raised)" }}
+                    cursor={{ fill: "rgb(0 33 30 / 0.08)" }}
                     formatter={(v) => [formatPrice(v, { pence: true }), "Revenue"]}
-                    contentStyle={{ background: "var(--color-ink-deep)", border: "1px solid var(--color-ink-line)", borderRadius: 2 }}
-                    labelStyle={{ color: "var(--color-bone)" }}
-                    itemStyle={{ color: "var(--color-bone)" }}
+                    contentStyle={{ background: "var(--color-ink)", border: 0, borderRadius: 8 }}
+                    labelStyle={{ color: "#ffffff" }}
+                    itemStyle={{ color: "#ffffff" }}
                   />
-                  <Bar dataKey="revenue" fill="var(--color-volt)" radius={[4, 4, 0, 0]} maxBarSize={36} />
+                  <Bar dataKey="revenue" fill="var(--color-send)" radius={[4, 4, 0, 0]} maxBarSize={36} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
             <details className="mt-4">
-              <summary className="min-h-11 cursor-pointer content-center text-sm text-bone/70 hover:text-volt">Show as table</summary>
-              <table className="mt-2 w-full font-mono text-sm">
+              <summary className="min-h-11 cursor-pointer content-center font-semibold">Show as table</summary>
+              <table className="mt-2 w-full">
                 <thead>
-                  <tr className="border-b border-ink-line text-left text-xs text-bone/55 uppercase">
-                    <th className="py-2 font-normal">Date</th>
-                    <th className="py-2 text-right font-normal">Revenue</th>
+                  <tr className="border-b-2 border-ink text-left">
+                    <th className="py-2 font-semibold">Date</th>
+                    <th className="py-2 text-right font-semibold">Revenue</th>
                   </tr>
                 </thead>
                 <tbody>
                   {data.daily.map((d) => (
-                    <tr key={d.date} className="border-b border-ink-line">
+                    <tr key={d.date} className="border-b border-ink/15">
                       <td className="py-2">{d.date}</td>
                       <td className="py-2 text-right tabular">{formatPrice(d.revenue, { pence: true })}</td>
                     </tr>

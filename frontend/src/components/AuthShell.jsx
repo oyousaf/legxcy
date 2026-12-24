@@ -1,15 +1,13 @@
-import { eyebrow } from "../lib/ui";
+import { useGround } from "../lib/useGround";
 
-export default function AuthShell({ kicker, title, children, footer }) {
+export default function AuthShell({ ground, title, children, footer }) {
+  useGround(ground);
   return (
-    <section className="mx-auto grid min-h-[80vh] max-w-360 gap-12 px-4 py-14 sm:px-8 lg:grid-cols-12 lg:items-center">
-      <div className="lg:col-span-6">
-        <p className={eyebrow}>{kicker}</p>
-        <h1 className="display mt-4 text-[clamp(4rem,11vw,9.5rem)]">{title}</h1>
-      </div>
-      <div className="lg:col-span-5 lg:col-start-8">
-        <div className="border border-ink-line bg-ink-panel p-6 sm:p-8">{children}</div>
-        <p className="mt-5 text-sm text-bone/65">{footer}</p>
+    <section className="mx-auto grid min-h-[calc(100svh-4.5rem)] max-w-400 gap-10 px-4 pt-8 pb-20 sm:px-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-center lg:gap-16">
+      <h1 className="display text-[clamp(5rem,17vw,17rem)]">{title}</h1>
+      <div>
+        <div className="rounded-2xl bg-white p-6 sm:p-9">{children}</div>
+        <p className="mt-5">{footer}</p>
       </div>
     </section>
   );

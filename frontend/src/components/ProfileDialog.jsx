@@ -58,20 +58,20 @@ export default function ProfileDialog({ onClose }) {
       </form>
 
       <section className="mt-8" aria-labelledby="orders-heading">
-        <h3 id="orders-heading" className="mb-3 font-mono text-xs tracking-[0.18em] text-bone/55 uppercase">
+        <h3 id="orders-heading" className="mb-2 text-lg font-bold">
           Orders
         </h3>
         {orders === null ? (
-          <p className="text-sm text-bone/60">Loading…</p>
+          <p className="text-ink/80">Loading…</p>
         ) : orders.length === 0 ? (
-          <p className="text-sm text-bone/60">No orders yet.</p>
+          <p className="text-ink/80">No orders yet.</p>
         ) : (
-          <ul className="max-h-56 divide-y divide-ink-line overflow-y-auto border-y border-ink-line">
+          <ul className="max-h-56 divide-y divide-ink/15 overflow-y-auto">
             {orders.map((o) => (
-              <li key={o.id} className="flex items-center justify-between py-3 font-mono text-sm">
+              <li key={o.id} className="flex items-center justify-between py-3">
                 <span>
                   #{o.id.slice(0, 8).toUpperCase()}
-                  <span className="ml-3 text-bone/55">{date.format(new Date(o.createdAt))}</span>
+                  <span className="ml-3 text-ink/75">{date.format(new Date(o.createdAt))}</span>
                 </span>
                 <span className="tabular">{formatPrice(o.totalAmount)}</span>
               </li>

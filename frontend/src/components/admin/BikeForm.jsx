@@ -38,7 +38,7 @@ export default function BikeForm({ product, onDone }) {
       </div>
       <div>
         <label htmlFor="bike-price" className={label}>Price (£)</label>
-        <input id="bike-price" type="number" min="0" step="1" required className={`${field} font-mono`} value={form.price} onChange={set("price")} />
+        <input id="bike-price" type="number" min="0" step="1" required className={field} value={form.price} onChange={set("price")} />
       </div>
       <div>
         <label htmlFor="bike-category" className={label}>Drive</label>
@@ -51,16 +51,16 @@ export default function BikeForm({ product, onDone }) {
 
       <div>
         <label htmlFor="bike-weight" className={label}>Weight with battery (kg)</label>
-        <input id="bike-weight" type="number" min="0" step="0.1" className={`${field} font-mono`} value={form.weightKg} onChange={set("weightKg")} />
+        <input id="bike-weight" type="number" min="0" step="0.1" className={field} value={form.weightKg} onChange={set("weightKg")} />
       </div>
       <div>
         <label htmlFor="bike-seat" className={label}>Seat height (mm)</label>
-        <input id="bike-seat" type="number" min="0" step="1" className={`${field} font-mono`} value={form.seatHeightMm} onChange={set("seatHeightMm")} />
+        <input id="bike-seat" type="number" min="0" step="1" className={field} value={form.seatHeightMm} onChange={set("seatHeightMm")} />
       </div>
 
       <div className="flex items-center gap-4 sm:col-span-2">
-        <div className="grid size-24 shrink-0 place-items-center overflow-hidden bg-bone">
-          {preview ? <img src={preview} alt="" className="size-full object-contain mix-blend-multiply" /> : <LuImageUp className="text-ink/40" size={28} aria-hidden />}
+        <div className="grid size-24 shrink-0 place-items-center overflow-hidden rounded-lg bg-send">
+          {preview ? <img src={preview} alt="" className="size-full object-contain mix-blend-multiply" /> : <LuImageUp className="text-ink" size={28} aria-hidden />}
         </div>
         <div>
           <label htmlFor="bike-image" className={`${button.secondary} cursor-pointer`}>
@@ -74,12 +74,12 @@ export default function BikeForm({ product, onDone }) {
             required={!product && !form.image}
             onChange={(e) => e.target.files[0] && setForm((f) => ({ ...f, image: e.target.files[0] }))}
           />
-          <p className="mt-2 text-xs text-bone/55">Cut-outs or white backgrounds look best.</p>
+          <p className="mt-2 text-sm text-ink/80">Transparent cut-outs look best. A white background picks up the tile colour.</p>
         </div>
       </div>
 
       <label className="flex min-h-11 items-center gap-3 sm:col-span-2">
-        <input type="checkbox" checked={form.isFeatured} onChange={set("isFeatured")} className="size-5 accent-volt" />
+        <input type="checkbox" checked={form.isFeatured} onChange={set("isFeatured")} className="size-5 accent-ink" />
         Feature on the home page
       </label>
 

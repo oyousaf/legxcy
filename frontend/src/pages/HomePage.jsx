@@ -1,21 +1,22 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Link } from "react-router";
 import { AnimatePresence, motion } from "motion/react";
-import { LuArrowRight, LuArrowUpRight } from "react-icons/lu";
-import { DRIVES, MAX_KW, formatPrice, parseBike, sortBikes } from "../lib/bike";
-import { button, eyebrow } from "../lib/ui";
+import { LuArrowRight } from "react-icons/lu";
+import { DRIVES, POWER_CLASSES, batteryText, formatPrice, parseBike, powerClass, sortBikes } from "../lib/bike";
+import { button, textLink } from "../lib/ui";
+import { useGround } from "../lib/useGround";
 import { useProductStore } from "../stores/useProductStore";
-import BikeStage from "../components/BikeStage";
-import BikeCard from "../components/BikeCard";
-import DriveDiagram from "../components/DriveDiagram";
+import BikeCutout from "../components/BikeCutout";
+import BikeWall from "../components/BikeWall";
+import PowerRamp from "../components/PowerRamp";
 import Seo from "../components/Seo";
 
-const pad = (n) => String(n).padStart(2, "0");
+// Where the throttle rests on load: the Falcon GT.
+const START_KW = 16;
 
 export default function HomePage() {
-  const { products, status } = useProductStore();
-  const featured = useMemo(() => sortBikes(products.filter((p) => p.isFeatured), "power").slice(0, 8), [products]);
-  const ladder = useMemo(() => sortBikes(products.filter((p) => parseBike(p.name).kw), "power").slice(0, 8), [products]);
+  const products = useProductStore((s) => s.products);
+  const byPower = useMemo(() => sortBikes(products.filter((p) => parseBike(p.name).kw), "power").reverse(), [products]);
   const latest = useMemo(() => sortBikes(products, "newest").slice(0, 4), [products]);
 
   return (
@@ -24,222 +25,237 @@ export default function HomePage() {
         description="Electric dirt bikes, pit bikes and e-motos from Sur-Ron, Talaria, E Ride Pro, Altis and more, ranked by power and priced in pounds."
         path="/"
       />
-      <Hero featured={featured} loading={status !== "ready"} />
-      {ladder.length > 0 && <PowerLadder bikes={ladder} />}
+      <Throttle bikes={byPower} />
+      <Classes bikes={byPower} />
       <Drives products={products} />
-      {latest.length > 0 && (
-        <section className="mx-auto max-w-360 px-4 py-24 sm:px-8" aria-labelledby="latest-heading">
-          <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className={eyebrow}>Just in</p>
-              <h2 id="latest-heading" className="display mt-3 text-5xl sm:text-8xl">New on the floor</h2>
-            </div>
-            <Link viewTransition to="/category/all?sort=newest" className={button.secondary}>
-              Everything new <LuArrowRight aria-hidden />
-            </Link>
-          </div>
-          <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-            {latest.map((p) => (
-              <BikeCard key={p.id} product={p} />
-            ))}
-          </div>
-        </section>
-      )}
+      <BikeWall
+        id="latest-heading"
+        title="New on the floor"
+        bikes={latest}
+        action={
+          <Link viewTransition to="/category/all?sort=newest" className={button.secondary}>
+            See everything new <LuArrowRight aria-hidden />
+          </Link>
+        }
+      />
     </>
   );
 }
 
-function Hero({ featured, loading }) {
-  const [index, setIndex] = useState(0);
-  const bike = featured[Math.min(index, featured.length - 1)];
+// Drag from the weakest bike in the shop to the strongest. The bike, its kW
+// figure and the colour of the whole page follow.
+function Throttle({ bikes }) {
+  const [picked, setPicked] = useState(null);
+  const [direction, setDirection] = useState(1);
+  const preloaded = useRef(false);
+
+  const start = useMemo(() => {
+    let best = 0;
+    bikes.forEach((b, i) => {
+      if (Math.abs(parseBike(b.name).kw - START_KW) < Math.abs(parseBike(bikes[best].name).kw - START_KW)) best = i;
+    });
+    return best;
+  }, [bikes]);
+
+  const index = Math.min(picked ?? start, Math.max(0, bikes.length - 1));
+  const bike = bikes[index];
   const specs = bike ? parseBike(bike.name) : null;
+  const group = powerClass(specs?.kw ?? START_KW);
+  useGround(group.key);
 
-  const readout = specs && [
-    { k: "Peak power", v: specs.kw ? `${specs.kw}` : "—", u: "kW" },
-    { k: "Voltage", v: specs.volts ?? "—", u: "V" },
-    { k: "Capacity", v: specs.ah ?? specs.kwh ?? "—", u: specs.ah ? "Ah" : specs.kwh ? "kWh" : "Ah" },
-    { k: "From", v: formatPrice(bike.price), u: "" },
-  ];
+  // The other photos are only worth fetching once someone reaches for the throttle.
+  const preload = () => {
+    if (preloaded.current) return;
+    preloaded.current = true;
+    for (const b of bikes) new Image().src = b.image;
+  };
+
+  const change = (e) => {
+    const next = Number(e.target.value);
+    setDirection(next > index ? 1 : -1);
+    setPicked(next);
+  };
+
+  const figure = specs ? String(specs.kw) : "";
 
   return (
-    <section className="relative overflow-hidden border-b border-ink-line">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,var(--color-ink-line)_1px,transparent_1px)] bg-size-[calc(100%/12)_100%] opacity-40"
-      />
-      <div className="relative mx-auto grid max-w-360 gap-10 px-4 pt-14 pb-16 sm:px-8 lg:grid-cols-12 lg:gap-8 lg:pt-20 lg:pb-24">
-        <div className="flex flex-col justify-center lg:col-span-5">
-          <p className={eyebrow}>Electric off-road · UK prices</p>
-          <h1 className="display mt-6 text-[clamp(4rem,19vw,10rem)] lg:text-[min(8vw,7.5rem)]">
-            All torque.
-            <br />
-            <span className="text-volt">No noise.</span>
-          </h1>
-          <p className="mt-8 max-w-md text-lg text-bone/75">
-            Dirt bikes, pit bikes and e-motos from the brands moving the sport, from a first bike for the
-            youngest riders to full-size electric motocross.
-          </p>
-          <div className="mt-10 flex flex-wrap gap-3">
-            <Link viewTransition to="/category/all" className={button.primary}>
-              Browse the machines <LuArrowRight aria-hidden />
-            </Link>
-            <a href="#drives" className={button.secondary}>
-              Hub or mid drive?
-            </a>
-          </div>
-        </div>
+    <section className="relative flex min-h-[min(calc(100svh-4.5rem),62rem)] flex-col overflow-hidden" aria-labelledby="hero-heading">
+      <div className="mx-auto grid w-full max-w-400 flex-1 px-4 pt-6 sm:px-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] lg:pt-10">
+        <h1 id="hero-heading" className="display relative z-10 leading-[0.93] text-[clamp(3.75rem,17vw,6.5rem)] lg:text-[clamp(5rem,7.6vw,8.25rem)]">
+          All torque.
+          <br />
+          No noise.
+        </h1>
 
-        <div className="lg:col-span-7">
-          <div className="border border-ink-line bg-ink-panel">
-            <div className="flex items-center justify-between border-b border-ink-line px-4 py-3 font-mono text-xs tracking-[0.14em] text-bone/60 uppercase">
-              <span>Featured machine</span>
-              <span className="tabular" aria-hidden>
-                {featured.length ? `${pad(index + 1)} / ${pad(featured.length)}` : "-- / --"}
-              </span>
-            </div>
-
-            <div className="relative aspect-16/11 bg-bone">
-              <AnimatePresence initial={false} mode="popLayout">
-                {bike ? (
-                  <motion.div
-                    key={bike.id}
-                    className="absolute inset-0"
-                    initial={{ opacity: 0, x: 40 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -40 }}
-                    transition={{ duration: 0.45, ease: [0.2, 0.9, 0.1, 1] }}
-                  >
-                    <BikeStage src={bike.image} alt={bike.name} priority className="size-full" />
-                  </motion.div>
-                ) : (
-                  <div className="absolute inset-0 animate-pulse bg-bone-dim" aria-hidden />
-                )}
-              </AnimatePresence>
-              {bike && (
-                <Link viewTransition
-                  to={`/bike/${bike.id}`}
-                  className="absolute right-3 bottom-3 flex min-h-11 items-center gap-1.5 rounded-xs bg-ink px-4 text-xs font-bold tracking-wider text-bone uppercase transition-colors hover:bg-volt hover:text-ink"
-                >
-                  View machine <LuArrowUpRight aria-hidden />
-                </Link>
-              )}
-            </div>
-
-            <div aria-live="polite" className="border-t border-ink-line px-4 pt-4">
-              <p className="min-h-7 font-display text-2xl font-extrabold tracking-wide uppercase">{specs?.model ?? (loading ? "Loading…" : "")}</p>
-            </div>
-            <dl className="grid grid-cols-2 sm:grid-cols-4">
-              {(readout ?? Array(4).fill({ k: "—", v: "—", u: "" })).map((r, i) => (
-                <div key={i} className="border-ink-line px-4 py-4 max-sm:odd:border-r sm:not-last:border-r">
-                  <dt className="font-mono text-[0.68rem] tracking-[0.16em] text-bone/50 uppercase">{r.k}</dt>
-                  <dd className="mt-1 font-mono text-2xl font-semibold tabular">
-                    {r.v}
-                    {r.u && <span className="ml-1 text-sm text-bone/50">{r.u}</span>}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-
-            {featured.length > 1 && (
-              <div className="grid grid-cols-4 border-t border-ink-line sm:flex" role="group" aria-label="Choose a featured machine">
-                {featured.map((p, i) => (
-                  <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => setIndex(i)}
-                    aria-pressed={i === index}
-                    aria-label={parseBike(p.name).model}
-                    title={parseBike(p.name).model}
-                    className={`min-h-12 flex-1 border-ink-line font-mono text-sm tabular transition-colors max-sm:nth-[n+5]:border-t not-last:border-r ${
-                      i === index ? "bg-volt font-bold text-ink" : "text-bone/60 hover:bg-ink-raised hover:text-bone"
-                    }`}
-                  >
-                    {pad(i + 1)}
-                  </button>
-                ))}
-              </div>
+        <div className="relative @container min-h-[62vw] sm:min-h-[50vw] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:min-h-0">
+          {figure && (
+            <p
+              aria-hidden
+              className={`race-number absolute top-[4%] right-0 left-0 text-center whitespace-nowrap ${figure.length > 2 ? "text-[56cqw]" : "text-[72cqw]"}`}
+            >
+              {figure}
+            </p>
+          )}
+          <AnimatePresence initial={false} custom={direction} mode="popLayout">
+            {bike && (
+              <motion.div
+                key={bike.id}
+                custom={direction}
+                variants={{
+                  enter: (d) => ({ opacity: 0, x: `${d * 22}%`, rotate: d * 3 }),
+                  rest: { opacity: 1, x: "0%", rotate: 0 },
+                  leave: (d) => ({ opacity: 0, x: `${d * -22}%`, rotate: d * -3 }),
+                }}
+                initial="enter"
+                animate="rest"
+                exit="leave"
+                transition={{ duration: 0.38, ease: [0.2, 0.9, 0.1, 1] }}
+                className="absolute inset-0"
+              >
+                <BikeCutout src={bike.image} alt={specs.model} priority className="absolute inset-x-0 bottom-0 mx-auto h-[88%] w-[94%]" />
+              </motion.div>
             )}
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function PowerLadder({ bikes }) {
-  return (
-    <section className="mx-auto max-w-360 px-4 py-24 sm:px-8" aria-labelledby="ladder-heading">
-      <div className="grid gap-6 lg:grid-cols-12">
-        <div className="lg:col-span-4">
-          <p className={eyebrow}>Power ladder</p>
-          <h2 id="ladder-heading" className="display mt-3 text-[clamp(3rem,13vw,5.25rem)] lg:text-[min(5vw,5.25rem)]">
-            Ranked
-            <br />
-            by kilowatt
-          </h2>
-          <p className="mt-6 max-w-sm text-bone/70">
-            Peak power on one scale, 0 to {MAX_KW} kW, so a pit bike and a race-bred e-moto sit side by side honestly. Full-size motocross runs off the end.
-          </p>
-          <Link viewTransition to="/category/all" className={`${button.secondary} mt-8`}>
-            Full line-up <LuArrowRight aria-hidden />
-          </Link>
+          </AnimatePresence>
         </div>
 
-        <ol className="border-t border-ink-line lg:col-span-8">
-          {bikes.map((p, i) => {
-            const { model, kw } = parseBike(p.name);
-            return (
-              <li key={p.id} className="group relative grid grid-cols-[2.5rem_1fr_auto] items-center gap-x-4 gap-y-2 border-b border-ink-line py-4 sm:grid-cols-[3rem_minmax(0,16rem)_1fr_6rem]">
-                <span className="font-mono text-sm text-bone/45 tabular">{pad(i + 1)}</span>
-                <Link viewTransition to={`/bike/${p.id}`} className="font-display text-lg font-extrabold tracking-wide uppercase after:absolute after:inset-0 group-hover:text-volt">
-                  {model}
+        <div className="relative z-10 mt-6 min-h-52 self-end lg:mt-0 lg:pb-2">
+          {bike && (
+            <>
+              <p className="display text-[clamp(2rem,3.4vw,3.25rem)]">{specs.model}</p>
+              <p className="mt-2 text-lg">
+                <strong className="font-bold tabular">{formatPrice(bike.price)}</strong>
+                <span className="text-ink/85">
+                  {" "}for {specs.kw} kW{batteryText(specs) && `, ${batteryText(specs)}`}
+                </span>
+              </p>
+              <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
+                <Link viewTransition to={`/bike/${bike.id}`} className={button.primary}>
+                  View this bike <LuArrowRight aria-hidden />
                 </Link>
-                <span className="font-mono text-sm tabular sm:order-last sm:text-right">{formatPrice(p.price)}</span>
-                <div className="col-span-3 flex items-center gap-3 sm:col-span-1">
-                  <span className="relative h-2 flex-1 bg-bone/10">
-                    <span
-                      className={`absolute inset-y-0 left-0 origin-left transition-transform duration-500 ease-snap group-hover:scale-x-[1.02] ${kw > MAX_KW ? "bg-signal" : "bg-volt"}`}
-                      style={{ width: `${(Math.min(kw, MAX_KW) / MAX_KW) * 100}%` }}
-                    />
-                  </span>
-                  <span className="w-16 text-right font-mono text-sm tabular">{kw} kW</span>
-                </div>
-              </li>
-            );
-          })}
-        </ol>
+                <Link viewTransition to="/category/all" className={`${textLink} inline-flex min-h-11 items-center`}>
+                  Browse all {bikes.length}
+                </Link>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+
+      <div className="mx-auto w-full max-w-400 px-4 pt-6 pb-5 sm:px-8">
+        <div className="relative">
+          <input
+            type="range"
+            min={0}
+            max={Math.max(0, bikes.length - 1)}
+            step={1}
+            value={index}
+            onChange={change}
+            onPointerDown={preload}
+            onPointerEnter={preload}
+            onFocus={preload}
+            disabled={!bikes.length}
+            aria-label="Throttle: choose a bike by power"
+            aria-valuetext={specs ? `${specs.kw} kW, ${specs.model}` : undefined}
+            style={{ "--steps": bikes.length || 1 }}
+            className="throttle peer absolute inset-0 z-10 size-full cursor-ew-resize touch-pan-y opacity-0"
+          />
+          <PowerRamp
+            bikes={bikes}
+            activeId={bike?.id}
+            className="h-20 rounded-sm outline-offset-4 outline-ink peer-focus-visible:outline-3 sm:h-28"
+          />
+        </div>
+        <div className="mt-2.5 flex items-baseline justify-between gap-4 border-t-3 border-ink pt-2.5 text-sm font-semibold sm:text-base">
+          <span>Drag to add power</span>
+          <span className="text-right">
+            {group.label}, {group.range.toLowerCase().replace("kw", "kW")}
+          </span>
+        </div>
       </div>
     </section>
   );
 }
+
+function Classes({ bikes }) {
+  return (
+    <section aria-labelledby="classes-heading">
+      <div className="bg-white">
+        <h2 id="classes-heading" className="display mx-auto max-w-400 px-4 pt-20 pb-10 text-[clamp(3rem,7vw,6.5rem)] sm:px-8 lg:pt-28">
+          Pick your power
+        </h2>
+      </div>
+      <div className="grid sm:grid-cols-2 xl:grid-cols-4">
+        {POWER_CLASSES.map((c) => {
+          const inClass = bikes.filter((b) => powerClass(parseBike(b.name).kw).key === c.key);
+          if (!inClass.length) return null;
+          const face = inClass.find((b) => b.isFeatured) ?? inClass.at(-1);
+          const from = Math.min(...inClass.map((b) => b.price));
+          return (
+            <Link
+              key={c.key}
+              viewTransition
+              to={`/category/all?power=${c.key}`}
+              data-power={c.key}
+              className="group relative flex min-h-112 flex-col overflow-hidden bg-(--tile) p-6 focus-visible:-outline-offset-6 sm:min-h-136 sm:p-8"
+            >
+              <h3 className="display text-6xl sm:text-7xl">{c.label}</h3>
+              <p className="mt-3 text-lg font-semibold">{c.range}</p>
+              <p className="mt-1 max-w-64 text-ink/85">{c.blurb}</p>
+              <BikeCutout
+                src={face.image}
+                className="absolute bottom-20 left-[14%] h-[46%] w-auto max-w-none sm:h-[50%] transition-transform duration-700 ease-snap group-hover:-translate-x-[9%] motion-reduce:transform-none"
+              />
+              <p className="relative mt-auto flex items-center justify-between gap-3 font-semibold">
+                <span>
+                  {inClass.length} {inClass.length === 1 ? "bike" : "bikes"} from {formatPrice(from)}
+                </span>
+                <LuArrowRight size={22} aria-hidden className="transition-transform duration-300 group-hover:translate-x-1" />
+              </p>
+            </Link>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+// Photos live in /public so the motor marker always lines up with the picture.
+const DRIVE_ART = {
+  hub: { src: "/drive-hub.webp", width: 898, height: 563, x: 17, y: 73.5, size: 17 },
+  mid: { src: "/drive-mid.webp", width: 897, height: 517, x: 48, y: 69, size: 13 },
+};
 
 function Drives({ products }) {
   return (
-    <section id="drives" className="scroll-mt-20 border-y border-ink-line bg-ink-deep" aria-labelledby="drives-heading">
-      <div className="mx-auto max-w-360 px-4 py-24 sm:px-8">
-        <p className={eyebrow}>Drive types</p>
-        <h2 id="drives-heading" className="display mt-3 max-w-3xl text-5xl sm:text-8xl">
+    <section id="drives" className="scroll-mt-18 bg-white" aria-labelledby="drives-heading">
+      <div className="mx-auto max-w-400 px-4 pt-20 pb-4 sm:px-8 lg:pt-28">
+        <h2 id="drives-heading" className="display max-w-5xl text-[clamp(3rem,7vw,6.5rem)]">
           Where the motor sits changes everything
         </h2>
-        <div className="mt-14 grid gap-px bg-ink-line md:grid-cols-2">
+        <div className="mt-14 grid gap-x-16 gap-y-16 md:grid-cols-2">
           {Object.entries(DRIVES).map(([key, drive]) => {
-            const bikes = products.filter((p) => p.category === key);
-            const from = bikes.length ? Math.min(...bikes.map((p) => p.price)) : null;
+            const art = DRIVE_ART[key];
+            const count = products.filter((p) => p.category === key).length;
             return (
-              <Link viewTransition key={key} to={`/category/${key}`} className="group flex flex-col bg-ink-deep p-8 transition-colors hover:bg-ink sm:p-10">
-                <div className="flex items-baseline justify-between font-mono text-xs tracking-[0.16em] text-bone/55 uppercase">
-                  <span>{bikes.length} machines</span>
-                  {from !== null && <span>From {formatPrice(from)}</span>}
+              <div key={key}>
+                <div className="flex aspect-8/5 items-end">
+                <div className="relative w-full">
+                  <img src={art.src} alt="" width={art.width} height={art.height} loading="lazy" className="h-auto w-full" />
+                  <span
+                    aria-hidden
+                    className="absolute aspect-square -translate-1/2 rounded-full border-[clamp(4px,0.6vw,9px)] border-trail"
+                    style={{ left: `${art.x}%`, top: `${art.y}%`, width: `${art.size}%` }}
+                  >
+                    <span className="absolute inset-0 rounded-full bg-trail/45 motion-safe:animate-ping" />
+                  </span>
                 </div>
-                <div className="my-8 max-w-sm self-center text-bone">
-                  <DriveDiagram drive={key} />
                 </div>
-                <h3 className="display flex items-center justify-between text-4xl sm:text-6xl">
-                  {drive.label}
-                  <LuArrowRight className="transition-transform duration-300 group-hover:translate-x-1 group-hover:text-volt" aria-hidden />
-                </h3>
-                <p className="mt-4 max-w-md text-bone/70">{drive.blurb}</p>
-              </Link>
+                <h3 className="display mt-8 text-5xl sm:text-6xl">{drive.label}</h3>
+                <p className="mt-3 max-w-lg text-lg text-ink/85">{drive.blurb}</p>
+                <Link viewTransition to={`/category/${key}`} className={`${textLink} mt-4 inline-flex min-h-11 items-center gap-2`}>
+                  See {count ? `all ${count}` : "the"} {drive.label.toLowerCase()} bikes
+                </Link>
+              </div>
             );
           })}
         </div>

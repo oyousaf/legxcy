@@ -4,12 +4,13 @@ import { LuMinus, LuPlus, LuX, LuArrowRight } from "react-icons/lu";
 import toast from "react-hot-toast";
 import { loadStripe } from "@stripe/stripe-js";
 import { supabase } from "../lib/supabase";
-import { formatPrice, parseBike, sortBikes } from "../lib/bike";
-import { button, eyebrow, field, label } from "../lib/ui";
+import { formatPrice, parseBike, powerClass, sortBikes } from "../lib/bike";
+import { button, field, label, textLink } from "../lib/ui";
+import { useGround } from "../lib/useGround";
 import { useCartStore } from "../stores/useCartStore";
 import { useProductStore } from "../stores/useProductStore";
-import BikeStage from "../components/BikeStage";
-import BikeCard from "../components/BikeCard";
+import BikeCutout from "../components/BikeCutout";
+import BikeWall from "../components/BikeWall";
 import Seo from "../components/Seo";
 
 const stripePromise = loadStripe(
@@ -18,6 +19,7 @@ const stripePromise = loadStripe(
 
 export default function CartPage() {
   const { cart, loading } = useCartStore();
+  useGround("send");
   const products = useProductStore((s) => s.products);
   const suggestions = useMemo(() => {
     const inCart = new Set(cart.map((c) => c.id));
@@ -29,22 +31,21 @@ export default function CartPage() {
   return (
     <>
       <Seo title="Your cart" description="Review your Legxcy cart and check out securely." path="/cart" noindex />
-      <section className="mx-auto max-w-360 px-4 pt-14 pb-20 sm:px-8">
-        <p className={eyebrow}>{cart.length} {cart.length === 1 ? "machine" : "machines"}</p>
-        <h1 className="display mt-4 text-[clamp(3.75rem,10vw,8.5rem)]">Your cart</h1>
+      <section className="mx-auto max-w-400 px-4 pt-8 pb-20 sm:px-8 lg:pt-12">
+        <h1 className="display text-[clamp(4rem,12vw,11rem)]">Your cart</h1>
 
         {cart.length === 0 ? (
-          <div className="mt-12 border border-ink-line p-10 text-center">
-            <p className="text-lg text-bone/70">{loading ? "Loading your cart…" : "Nothing here yet."}</p>
+          <div className="mt-6">
+            <p className="text-xl">{loading ? "Loading your cart…" : "Nothing here yet."}</p>
             {!loading && (
               <Link viewTransition to="/category/all" className={`${button.primary} mt-6`}>
-                Browse the machines <LuArrowRight aria-hidden />
+                Browse the bikes <LuArrowRight aria-hidden />
               </Link>
             )}
           </div>
         ) : (
-          <div className="mt-12 grid gap-10 lg:grid-cols-12">
-            <ul className="border-t border-ink-line lg:col-span-8">
+          <div className="mt-8 grid items-start gap-6 lg:grid-cols-12">
+            <ul className="divide-y divide-ink/15 rounded-2xl bg-white px-4 sm:px-7 lg:col-span-8">
               {cart.map((item) => (
                 <CartLine key={item.id} item={item} />
               ))}
@@ -57,49 +58,40 @@ export default function CartPage() {
         )}
       </section>
 
-      {suggestions.length > 0 && (
-        <section className="border-t border-ink-line bg-ink-deep" aria-labelledby="also-heading">
-          <div className="mx-auto max-w-360 px-4 py-20 sm:px-8">
-            <h2 id="also-heading" className="display mb-10 text-5xl sm:text-7xl">Riders also looked at</h2>
-            <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-              {suggestions.map((p) => (
-                <BikeCard key={p.id} product={p} />
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
+      <BikeWall id="also-heading" title="Riders also looked at" bikes={suggestions} />
     </>
   );
 }
 
 function CartLine({ item }) {
   const { updateQuantity, removeFromCart } = useCartStore();
-  const { model } = parseBike(item.name);
-  const qtyButton = "grid size-11 place-items-center text-bone/80 hover:bg-ink-raised hover:text-volt disabled:opacity-40";
+  const { model, kw } = parseBike(item.name);
+  const qtyButton = "grid size-11 place-items-center rounded-full hover:bg-ink hover:text-white disabled:opacity-40";
 
   return (
-    <li className="grid grid-cols-[6rem_1fr] gap-4 border-b border-ink-line py-5 sm:grid-cols-[9rem_1fr_auto] sm:items-center sm:gap-6">
-      <BikeStage src={item.image} alt="" className="aspect-4/3" />
+    <li className="grid grid-cols-[6rem_1fr] gap-4 py-6 sm:grid-cols-[9rem_1fr_auto] sm:items-center sm:gap-6">
+      <div data-power={powerClass(kw).key} className="aspect-4/3 rounded-lg bg-(--tile) p-2">
+        <BikeCutout src={item.image} className="size-full" />
+      </div>
       <div className="min-w-0">
-        <Link viewTransition to={`/bike/${item.id}`} className="font-display text-lg font-extrabold tracking-wide uppercase hover:text-volt">{model}</Link>
-        <p className="mt-1 font-mono text-sm text-bone/60 tabular">{formatPrice(item.price)} each</p>
+        <Link viewTransition to={`/bike/${item.id}`} className="display text-2xl decoration-3 underline-offset-4 hover:underline sm:text-3xl">{model}</Link>
+        <p className="mt-1 text-ink/80 tabular">{formatPrice(item.price)} each</p>
         <div className="mt-3 flex items-center gap-4">
-          <div className="flex items-center border border-ink-line" role="group" aria-label={`Quantity of ${model}`}>
+          <div className="flex items-center rounded-full border-2 border-ink/25" role="group" aria-label={`Quantity of ${model}`}>
             <button type="button" className={qtyButton} onClick={() => updateQuantity(item.id, item.quantity - 1)} aria-label="Decrease quantity">
               <LuMinus aria-hidden />
             </button>
-            <span className="w-8 text-center font-mono tabular" aria-live="polite">{item.quantity}</span>
+            <span className="w-8 text-center font-semibold tabular" aria-live="polite">{item.quantity}</span>
             <button type="button" className={qtyButton} onClick={() => updateQuantity(item.id, item.quantity + 1)} aria-label="Increase quantity">
               <LuPlus aria-hidden />
             </button>
           </div>
-          <button type="button" onClick={() => removeFromCart(item.id)} className="flex min-h-11 items-center gap-1 text-sm text-bone/60 hover:text-signal">
+          <button type="button" onClick={() => removeFromCart(item.id)} className="flex min-h-11 items-center gap-1 font-semibold hover:text-alarm">
             <LuX aria-hidden /> Remove<span className="sr-only"> {model}</span>
           </button>
         </div>
       </div>
-      <p className="col-start-2 font-mono text-lg font-semibold tabular sm:col-start-auto sm:text-right">
+      <p className="col-start-2 text-xl font-bold tabular sm:col-start-auto sm:text-right">
         {formatPrice(item.price * item.quantity)}
       </p>
     </li>
@@ -131,25 +123,25 @@ function Summary() {
   };
 
   return (
-    <div className="border border-ink-line bg-ink-panel p-6">
-      <h2 className="font-mono text-xs tracking-[0.18em] text-bone/55 uppercase">Summary</h2>
-      <dl className="mt-4 space-y-2 font-mono text-sm tabular">
-        <div className="flex justify-between"><dt className="text-bone/70">Subtotal</dt><dd>{formatPrice(subtotal, { pence: true })}</dd></div>
+    <div className="rounded-2xl bg-ink p-6 text-white sm:p-7">
+      <h2 className="display text-4xl">Summary</h2>
+      <dl className="mt-5 space-y-2 tabular">
+        <div className="flex justify-between"><dt className="text-white/80">Subtotal</dt><dd>{formatPrice(subtotal, { pence: true })}</dd></div>
         {coupon && (
-          <div className="flex justify-between text-volt">
+          <div className="flex justify-between text-starter">
             <dt>{coupon.code} (−{coupon.discountPercentage}%)</dt>
             <dd>−{formatPrice(subtotal - total, { pence: true })}</dd>
           </div>
         )}
-        <div className="flex justify-between"><dt className="text-bone/70">Delivery</dt><dd>Free</dd></div>
-        <div className="flex justify-between border-t border-ink-line pt-3 text-lg font-semibold">
+        <div className="flex justify-between"><dt className="text-white/80">Delivery</dt><dd>Free</dd></div>
+        <div className="flex justify-between border-t border-white/25 pt-3 text-xl font-bold">
           <dt>Total</dt><dd>{formatPrice(total, { pence: true })}</dd>
         </div>
       </dl>
-      <button type="button" onClick={checkout} disabled={busy} className={`${button.primary} mt-6 w-full`}>
+      <button type="button" onClick={checkout} disabled={busy} className={`${button.primary} mt-6 w-full bg-white! text-ink! hover:bg-starter! focus-visible:outline-white`}>
         {busy ? "Opening checkout…" : "Checkout"} {!busy && <LuArrowRight aria-hidden />}
       </button>
-      <p className="mt-3 text-center text-xs text-bone/50">Payments by Stripe, in test mode.</p>
+      <p className="mt-3 text-center text-sm text-white/80">Payments by Stripe, in test mode.</p>
     </div>
   );
 }
@@ -164,11 +156,11 @@ function CouponForm() {
 
   if (coupon) {
     return (
-      <div className="flex items-center justify-between border border-dashed border-volt/50 px-5 py-4">
-        <p className="font-mono text-sm">
-          <span className="text-volt">{coupon.code}</span> applied
+      <div className="flex items-center justify-between rounded-2xl bg-white px-6 py-4">
+        <p>
+          <span className="font-bold">{coupon.code}</span> applied
         </p>
-        <button type="button" onClick={removeCoupon} className="min-h-11 text-sm text-bone/60 underline underline-offset-4 hover:text-signal">
+        <button type="button" onClick={removeCoupon} className={`${textLink} min-h-11`}>
           Remove
         </button>
       </div>
@@ -181,13 +173,13 @@ function CouponForm() {
         e.preventDefault();
         if (code.trim()) applyCoupon(code.trim());
       }}
-      className="border border-ink-line p-6"
+      className="rounded-2xl bg-white p-6"
     >
       <label htmlFor="coupon" className={label}>Voucher or gift card</label>
       <div className="flex gap-2">
         <input
           id="coupon"
-          className={`${field} font-mono`}
+          className={field}
           value={code}
           onChange={(e) => setCode(e.target.value.replace(/[^a-zA-Z0-9-]/g, ""))}
           maxLength={24}

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 // December only. The canvas sits behind <main> and the footer (see App), so it
-// shows on the open teal ground but never over a bike stage, a card or text.
+// falls on the open page colour but never over a bike, a tile or text.
 const isDecember = () => new Date().getMonth() === 11;
 
 export default function Snowfall() {
@@ -25,11 +25,11 @@ export default function Snowfall() {
       return {
         x: Math.random() * width,
         y: anywhere ? Math.random() * height : -10,
-        r: 0.8 + depth * 2.2,
+        r: 1.2 + depth * 3,
         speed: 18 + depth * 42, // px per second
         sway: 8 + Math.random() * 18,
         phase: Math.random() * Math.PI * 2,
-        alpha: 0.25 + depth * 0.55,
+        alpha: 0.45 + depth * 0.5,
       };
     };
 
@@ -48,7 +48,7 @@ export default function Snowfall() {
       const dt = Math.min((now - last) / 1000, 0.05);
       last = now;
       ctx.clearRect(0, 0, width, height);
-      ctx.fillStyle = "#ecebe4";
+      ctx.fillStyle = "#ffffff";
       for (let i = 0; i < flakes.length; i++) {
         const f = flakes[i];
         f.y += f.speed * dt;

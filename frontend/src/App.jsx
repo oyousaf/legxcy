@@ -33,13 +33,13 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <a
         href="#main"
-        className="sr-only z-60 bg-volt px-4 py-3 font-semibold text-ink focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+        className="sr-only z-60 rounded-full bg-ink px-5 py-3 font-semibold text-white focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
       >
         Skip to content
       </a>
       <Snowfall />
       <Header />
-      <main id="main" tabIndex={-1} className="relative z-10 min-h-screen pt-16 outline-hidden">
+      <main id="main" tabIndex={-1} className="relative z-10 min-h-screen pt-18 outline-hidden">
         <Suspense fallback={<Loader />}>
           <Outlet />
         </Suspense>
@@ -50,9 +50,9 @@ export default function App() {
       <Toaster
         position="bottom-left"
         toastOptions={{
-          className: "rounded-xs! border! border-ink-line! bg-ink-deep! text-bone! text-sm!",
-          success: { iconTheme: { primary: "#d4ff3a", secondary: "#003632" } },
-          error: { iconTheme: { primary: "#ff8a6b", secondary: "#003632" } },
+          className: "rounded-full! bg-ink! px-5! text-white! font-semibold!",
+          success: { iconTheme: { primary: "#25b8a3", secondary: "#00211e" } },
+          error: { iconTheme: { primary: "#ff6f3f", secondary: "#00211e" } },
         }}
       />
       <Analytics />

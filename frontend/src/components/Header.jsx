@@ -6,15 +6,15 @@ import { useCartStore } from "../stores/useCartStore";
 import ProfileDialog from "./ProfileDialog";
 
 const links = [
-  { to: "/category/all", label: "All machines" },
-  { to: "/category/mid", label: "Mid drive" },
-  { to: "/category/hub", label: "Hub drive" },
+  { to: "/category/all", label: "All bikes" },
+  { to: "/category/mid", label: "Mid-drive" },
+  { to: "/category/hub", label: "Hub-drive" },
 ];
 
 const navLink = ({ isActive }) =>
-  `relative py-2 font-mono text-xs tracking-[0.14em] uppercase transition-colors after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:origin-left after:bg-volt after:transition-transform after:duration-300 ${
-    isActive ? "text-bone after:scale-x-100" : "text-bone/65 hover:text-bone after:scale-x-0"
-  }`;
+  `flex min-h-11 items-center decoration-3 underline-offset-8 hover:underline ${isActive ? "underline" : ""}`;
+
+const iconLink = "flex size-11 items-center justify-center rounded-full transition-colors hover:bg-ink hover:text-white";
 
 export default function Header() {
   const { user, profile, logout } = useUserStore();
@@ -28,13 +28,13 @@ export default function Header() {
   };
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 [view-transition-name:site-header] border-b border-ink-line/70 bg-ink/85 backdrop-blur-lg print:hidden">
-      <div className="mx-auto flex h-16 max-w-360 items-center gap-6 px-4 sm:px-8">
+    <header className="fixed inset-x-0 top-0 z-50 bg-(--ground) [view-transition-name:site-header] print:hidden">
+      <div className="mx-auto flex h-18 max-w-400 items-center gap-8 px-4 sm:px-8">
         <Link viewTransition to="/" onClick={onLogoClick} className="shrink-0" aria-label="Legxcy home">
-          <img src="/logo.png" alt="" width={78} height={40} className="h-10 w-auto select-none" draggable={false} />
+          <img src="/logo.png" alt="" width={78} height={40} className="h-11 w-auto brightness-0 select-none" draggable={false} />
         </Link>
 
-        <nav aria-label="Machines" className="hidden flex-1 items-center gap-7 md:flex">
+        <nav aria-label="Bikes" className="hidden flex-1 items-center gap-7 font-semibold md:flex">
           {links.map((l) => (
             <NavLink viewTransition key={l.to} to={l.to} className={navLink}>
               {l.label}
@@ -45,15 +45,15 @@ export default function Header() {
         <div className="ml-auto flex items-center gap-1 sm:gap-2">
           <Link viewTransition
             to="/category/all"
-            className="flex min-h-11 items-center px-2 font-mono text-xs tracking-[0.14em] text-bone/80 uppercase md:hidden"
+            className="flex min-h-11 items-center px-2 font-semibold md:hidden"
           >
-            Machines
+            All bikes
           </Link>
 
           {isAdmin && (
             <Link viewTransition
               to="/secret-dashboard"
-              className="flex size-11 items-center justify-center text-bone/80 transition-colors hover:text-volt"
+              className={iconLink}
               aria-label="Admin dashboard"
               title="Admin dashboard"
             >
@@ -65,12 +65,12 @@ export default function Header() {
             <>
               <Link viewTransition
                 to="/cart"
-                className="relative flex size-11 items-center justify-center text-bone/80 transition-colors hover:text-volt"
+                className={`${iconLink} relative`}
                 aria-label={`Cart, ${count} ${count === 1 ? "item" : "items"}`}
               >
                 <LuShoppingBag size={20} />
                 {count > 0 && (
-                  <span className="absolute top-1.5 right-1 grid min-w-4.5 place-items-center rounded-xs bg-volt px-1 font-mono text-[0.65rem] leading-4.5 font-bold text-ink">
+                  <span className="absolute top-0 right-0 grid min-w-5 place-items-center rounded-full bg-ink px-1 text-xs leading-5 font-bold text-white tabular">
                     {count}
                   </span>
                 )}
@@ -78,7 +78,7 @@ export default function Header() {
               <button
                 type="button"
                 onClick={() => setProfileOpen(true)}
-                className="flex min-h-11 items-center gap-2 px-2 text-sm text-bone/80 transition-colors hover:text-volt"
+                className="flex min-h-11 items-center gap-2 rounded-full px-3 font-semibold transition-colors hover:bg-ink hover:text-white"
               >
                 <LuUser size={20} aria-hidden />
                 <span className="hidden max-w-32 truncate sm:inline">{profile?.name || "Account"}</span>
@@ -87,7 +87,7 @@ export default function Header() {
               <button
                 type="button"
                 onClick={logout}
-                className="flex size-11 items-center justify-center text-bone/80 transition-colors hover:text-volt"
+                className={iconLink}
                 aria-label="Log out"
                 title="Log out"
               >
@@ -96,12 +96,12 @@ export default function Header() {
             </>
           ) : (
             <>
-              <Link viewTransition to="/login" className="hidden min-h-11 items-center px-3 text-sm font-semibold text-bone/80 hover:text-volt sm:flex">
+              <Link viewTransition to="/login" className="hidden min-h-11 items-center px-3 font-semibold decoration-3 underline-offset-8 hover:underline sm:flex">
                 Log in
               </Link>
               <Link viewTransition
                 to="/signup"
-                className="flex min-h-10 items-center rounded-xs bg-volt px-4 text-xs font-bold tracking-wider text-ink uppercase transition-colors hover:bg-bone"
+                className="flex min-h-11 items-center rounded-full bg-ink px-5 font-semibold text-white transition-colors hover:bg-ink-soft"
               >
                 Join
               </Link>

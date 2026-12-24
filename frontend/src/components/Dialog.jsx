@@ -17,13 +17,13 @@ export default function Dialog({ title, onClose, children, width = "max-w-lg" })
       onClose={onClose}
       onClick={(e) => e.target === ref.current && onClose()}
       aria-labelledby="dialog-title"
-      className={`m-auto w-[calc(100%-2rem)] ${width} border border-ink-line bg-ink p-0 text-bone shadow-2xl backdrop:bg-ink-deep/75 backdrop:backdrop-blur-sm`}
+      className={`m-auto w-[calc(100%-2rem)] ${width} rounded-2xl bg-white p-0 text-ink backdrop:bg-ink/70`}
     >
-      <div className="flex items-center justify-between border-b border-ink-line px-6 py-4">
-        <h2 id="dialog-title" className="display text-3xl">
+      <div className="flex items-center justify-between px-6 pt-5">
+        <h2 id="dialog-title" className="display text-4xl">
           {title}
         </h2>
-        <button type="button" onClick={onClose} className="-mr-2 grid size-11 place-items-center text-bone/70 hover:text-volt" aria-label="Close">
+        <button type="button" onClick={onClose} className="-mr-2 grid size-11 place-items-center rounded-full hover:bg-ink hover:text-white" aria-label="Close">
           <LuX size={20} />
         </button>
       </div>

@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { useSearchParams } from "react-router";
-import { eyebrow } from "../lib/ui";
+import { useGround } from "../lib/useGround";
 import ProductManager from "../components/admin/ProductManager";
 import BikeForm from "../components/admin/BikeForm";
 import AnalyticsPanel from "../components/admin/AnalyticsPanel";
@@ -14,6 +14,7 @@ const TABS = [
 
 export default function AdminPage() {
   const [params, setParams] = useSearchParams();
+  useGround("plain");
   const tabRefs = useRef([]);
   const active = TABS.find((t) => t.id === params.get("tab")) ?? TABS[0];
   const select = (tab) => setParams({ tab: tab.id }, { replace: true });
@@ -28,12 +29,11 @@ export default function AdminPage() {
   };
 
   return (
-    <section className="mx-auto max-w-360 px-4 pt-14 pb-20 sm:px-8">
+    <section className="mx-auto max-w-400 px-4 pt-8 pb-20 sm:px-8">
       <Seo title="Dashboard" description="Legxcy admin dashboard." path="/secret-dashboard" noindex />
-      <p className={eyebrow}>Admin</p>
-      <h1 className="display mt-4 text-[clamp(3.25rem,8vw,6.5rem)]">Dashboard</h1>
+      <h1 className="display text-[clamp(3.75rem,9vw,8rem)]">Dashboard</h1>
 
-      <div role="tablist" aria-label="Dashboard sections" className="mt-10 flex border-b border-ink-line">
+      <div role="tablist" aria-label="Dashboard sections" className="mt-8 flex gap-2">
         {TABS.map((t, i) => (
           <button
             key={t.id}
@@ -45,8 +45,8 @@ export default function AdminPage() {
             tabIndex={t === active ? 0 : -1}
             onClick={() => select(t)}
             onKeyDown={(e) => onKeyDown(e, i)}
-            className={`-mb-px min-h-12 border-b-2 px-5 font-mono text-xs tracking-wider uppercase transition-colors ${
-              t === active ? "border-volt text-bone" : "border-transparent text-bone/55 hover:text-bone"
+            className={`min-h-12 rounded-full px-5 font-semibold transition-colors ${
+              t === active ? "bg-ink text-white" : "hover:bg-ink/10"
             }`}
           >
             {t.label}

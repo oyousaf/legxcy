@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, Navigate, useLocation } from "react-router";
-import { button, field, label } from "../lib/ui";
+import { button, field, label, textLink } from "../lib/ui";
 import { useUserStore } from "../stores/useUserStore";
 import AuthShell from "../components/AuthShell";
 import Seo from "../components/Seo";
@@ -15,12 +15,12 @@ export default function LoginPage() {
 
   return (
     <AuthShell
-      kicker="Welcome back"
-      title={<>Log <span className="text-volt">in.</span></>}
+      ground="send"
+      title="Log in"
       footer={
         <>
           New here?{" "}
-          <Link viewTransition to="/signup" state={location.state} className="text-bone underline decoration-volt underline-offset-4 hover:text-volt">
+          <Link viewTransition to="/signup" state={location.state} className={textLink}>
             Create an account
           </Link>
         </>
