@@ -105,12 +105,6 @@ export const useCartStore = create((set, get) => ({
     }
   },
 
-  clearCart: async () => {
-    const user = currentUser();
-    if (user) await supabase.from("cart_items").delete().eq("userId", user.id);
-    set({ cart: [], coupon: null, subtotal: 0, total: 0 });
-  },
-
   // Coupons are claimed per user: the coupon row's userId marks who holds it.
   getMyCoupon: async () => {
     const user = currentUser();

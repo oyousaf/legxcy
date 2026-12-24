@@ -8,7 +8,7 @@ import { useCartStore } from "../stores/useCartStore";
 import Seo from "../components/Seo";
 
 export default function PurchaseSuccessPage() {
-  const clearCart = useCartStore((s) => s.clearCart);
+  const { getCartItems, setCoupon } = useCartStore.getState();
   const [sessionId] = useState(() => new URLSearchParams(window.location.search).get("session_id"));
   const [state, setState] = useState(sessionId ? { status: "processing" } : { status: "error", message: "No checkout session was found." });
 
@@ -27,7 +27,9 @@ export default function PurchaseSuccessPage() {
         });
         const data = await res.json();
         if (!res.ok || !data.success) throw new Error(data.message || data.error || "We couldn't confirm that payment.");
-        await clearCart();
+        // The server has already taken the paid bikes out of the cart.
+        setCoupon(null);
+        await getCartItems();
         if (!cancelled) setState({ status: "done", orderId: data.orderId });
       } catch (error) {
         if (!cancelled) setState({ status: "error", message: error.message });
@@ -36,7 +38,7 @@ export default function PurchaseSuccessPage() {
     return () => {
       cancelled = true;
     };
-  }, [sessionId, clearCart]);
+  }, [sessionId, getCartItems, setCoupon]);
 
   return (
     <section className="mx-auto flex min-h-[calc(100svh-4.5rem)] max-w-400 flex-col justify-center px-4 py-20 sm:px-8">

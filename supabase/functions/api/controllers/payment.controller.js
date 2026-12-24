@@ -3,6 +3,7 @@ import { cryptoProvider, stripe } from "../lib/stripe.js";
 
 const WEBHOOK_SECRET = Deno.env.get("STRIPE_WEBHOOK_SECRET");
 const CLIENT_URL = Deno.env.get("CLIENT_URL");
+const UNIQUE_VIOLATION = "23505";
 const MAX_QUANTITY = 20;
 const MAX_LINES = 40; // Stripe allows 50 metadata keys, one of which each line uses.
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
@@ -50,6 +51,20 @@ async function findCoupon(code, userId) {
   return data;
 }
 
+// A voucher works once, so only its newest checkout can be paid. Any older one
+// still open for the same voucher is closed first.
+async function closeOtherCheckouts(couponCode) {
+  for await (const session of stripe.checkout.sessions.list({ status: "open", limit: 100 })) {
+    if (session.metadata?.couponCode !== couponCode) continue;
+    try {
+      await stripe.checkout.sessions.expire(session.id);
+    } catch (error) {
+      console.error("Could not close an earlier checkout:", error.message);
+      throw new CheckoutError("That voucher is being used in another checkout. Try again in a minute.");
+    }
+  }
+}
+
 export const createCheckoutSession = async (req, res) => {
   try {
     if (!CLIENT_URL) throw new Error("Missing CLIENT_URL");
@@ -58,6 +73,7 @@ export const createCheckoutSession = async (req, res) => {
 
     const bikes = await priceCart(products);
     const coupon = await findCoupon(couponCode, userId);
+    if (coupon) await closeOtherCheckouts(coupon.code);
     const discount = coupon && (await stripe.coupons.create({ percent_off: coupon.discountPercentage, duration: "once" }));
 
     const metadata = { userId, couponCode: coupon?.code ?? "" };
@@ -99,26 +115,33 @@ async function recordOrder(session) {
     .filter((key) => key.startsWith("item_"))
     .map((key) => JSON.parse(rest[key]));
 
-  const { data, error } = await supabase
+  let { data, error } = await supabase
     .from("orders")
-    .upsert(
-      {
-        userId,
-        products: JSON.stringify(products),
-        totalAmount: session.amount_total / 100,
-        stripeSessionId: session.id,
-        createdAt: new Date(session.created * 1000).toISOString(),
-      },
-      { onConflict: "stripeSessionId" }
-    )
+    .insert({
+      userId,
+      products: JSON.stringify(products),
+      totalAmount: session.amount_total / 100,
+      stripeSessionId: session.id,
+      createdAt: new Date(session.created * 1000).toISOString(),
+    })
     .select("id")
     .single();
+  const alreadySaved = error?.code === UNIQUE_VIOLATION;
+  if (alreadySaved) {
+    ({ data, error } = await supabase.from("orders").select("id").eq("stripeSessionId", session.id).single());
+  }
   if (error) throw error;
 
   // Matched on the code alone: it may have been released since checkout started.
   if (couponCode) {
     const { error: couponError } = await supabase.from("coupons").update({ isActive: false }).eq("code", couponCode);
     if (couponError) throw couponError;
+  }
+
+  // Only the first time, so a late webhook can't empty a cart started since.
+  if (!alreadySaved) {
+    const { error: cartError } = await supabase.from("cart_items").delete().eq("userId", userId).in("productId", products.map((p) => p.id));
+    if (cartError) console.error("Order saved, but the cart wasn't cleared:", cartError);
   }
   return data.id;
 }
