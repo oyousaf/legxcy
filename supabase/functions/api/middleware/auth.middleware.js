@@ -31,7 +31,7 @@ export async function protectRoute(req, res, next) {
       .from("profiles")
       .select("role")
       .eq("id", userData.user.id)
-      .single();
+      .maybeSingle();
 
     if (profileError) {
       console.error("Profile fetch error:", profileError.message);

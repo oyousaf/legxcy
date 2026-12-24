@@ -28,12 +28,12 @@ export const useUserStore = create((set, get) => ({
 
     const user = data?.user || data?.session?.user;
     if (user) {
-      const { error: upsertError } = await supabase
+      const { error: profileError } = await supabase
         .from("profiles")
-        .upsert([{ id: user.id, name, role: "customer" }]);
-      if (upsertError) {
+        .insert({ id: user.id, name, email });
+      if (profileError) {
         set({ loading: false });
-        return toast.error(upsertError.message || "Profile creation failed");
+        return toast.error(profileError.message || "Profile creation failed");
       }
       await get().fetchProfile(user.id);
       set({ user, loading: false });

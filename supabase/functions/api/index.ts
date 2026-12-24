@@ -1,4 +1,4 @@
-// Supabase Edge Function: Stripe checkout only. Products, cart, coupons and
+// Supabase Edge Function: Stripe checkout and vouchers. Products, cart and
 // auth are read and written by the frontend directly through supabase-js.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import express from "express";

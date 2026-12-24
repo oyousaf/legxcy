@@ -5,6 +5,19 @@ import { useUserStore } from "./useUserStore";
 
 const currentUser = () => useUserStore.getState().user;
 
+// Vouchers can only be claimed or released on the server.
+const voucherRequest = async (action, body = {}) => {
+  const { data: { session } } = await supabase.auth.getSession();
+  const res = await fetch(`/api/payments/${action}-voucher`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${session?.access_token}` },
+    body: JSON.stringify(body),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || "Something went wrong with that voucher");
+  return data;
+};
+
 const totals = (cart, coupon) => {
   const subtotal = cart.reduce((sum, item) => sum + (item.price ?? 0) * (item.quantity ?? 1), 0);
   const discount = coupon?.discountPercentage ? subtotal * (coupon.discountPercentage / 100) : 0;
@@ -112,25 +125,23 @@ export const useCartStore = create((set, get) => ({
   },
 
   applyCoupon: async (code) => {
-    const user = currentUser();
-    if (!user) return;
-    const { data: coupon } = await supabase
-      .from("coupons")
-      .select("*")
-      .eq("code", code)
-      .eq("isActive", true)
-      .maybeSingle();
-    if (!coupon) return toast.error("That code isn't valid");
-    await supabase.from("coupons").update({ userId: null }).eq("userId", user.id);
-    const { error } = await supabase.from("coupons").update({ userId: user.id }).eq("id", coupon.id);
-    if (error) return toast.error(error.message || "Could not apply that code");
-    get().setCoupon(coupon);
-    toast.success(`${coupon.discountPercentage}% off applied`);
+    if (!currentUser()) return;
+    try {
+      const { coupon } = await voucherRequest("claim", { code });
+      get().setCoupon(coupon);
+      toast.success(`${coupon.discountPercentage}% off applied`);
+    } catch (error) {
+      toast.error(error.message);
+    }
   },
 
   removeCoupon: async () => {
-    const user = currentUser();
-    if (user) await supabase.from("coupons").update({ userId: null }).eq("userId", user.id);
-    get().setCoupon(null);
+    if (!currentUser()) return;
+    try {
+      await voucherRequest("release");
+      get().setCoupon(null);
+    } catch (error) {
+      toast.error(error.message);
+    }
   },
 }));

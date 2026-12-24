@@ -115,8 +115,9 @@ async function recordOrder(session) {
     .single();
   if (error) throw error;
 
+  // Matched on the code alone: it may have been released since checkout started.
   if (couponCode) {
-    const { error: couponError } = await supabase.from("coupons").update({ isActive: false }).eq("code", couponCode).eq("userId", userId);
+    const { error: couponError } = await supabase.from("coupons").update({ isActive: false }).eq("code", couponCode);
     if (couponError) throw couponError;
   }
   return data.id;
