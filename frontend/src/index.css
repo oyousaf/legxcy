@@ -17,6 +17,9 @@
   --color-send: #25b8a3;
   --color-race: #5cb9ff;
 
+  /* The original brand green, kept for the dashboard. */
+  --color-forest: #003632;
+
   --ease-snap: cubic-bezier(0.2, 0.9, 0.1, 1);
 
   --animate-heartbeat: heartbeat 1.4s ease-in-out infinite;
@@ -28,6 +31,9 @@
     70% { transform: scale(1); }
   }
 }
+
+/* Pages on the dark forest ground flip shared chrome (header, loader) to white. */
+@custom-variant forest (html[data-ground="forest"] &);
 
 /* Registered as a colour so the whole page can fade between grounds. */
 @property --ground {
@@ -44,6 +50,7 @@
 @layer base {
   html {
     --ground: var(--color-send);
+    --focus: var(--color-ink);
     background: var(--ground);
     transition: --ground 450ms var(--ease-snap);
     scrollbar-gutter: stable;
@@ -53,7 +60,12 @@
   html[data-ground="starter"] { --ground: var(--color-starter); }
   html[data-ground="trail"] { --ground: var(--color-trail); }
   html[data-ground="race"] { --ground: var(--color-race); }
-  html[data-ground="plain"] { --ground: #ffffff; }
+  html[data-ground="forest"] {
+    --ground: var(--color-forest);
+    --focus: #ffffff;
+  }
+
+  dialog { --focus: var(--color-ink); }
 
   body {
     @apply font-sans text-ink antialiased;
@@ -65,7 +77,7 @@
   }
 
   :focus-visible {
-    @apply outline-3 outline-offset-3 outline-ink;
+    @apply outline-3 outline-offset-3 outline-(--focus);
   }
 
   h1, h2, h3 {

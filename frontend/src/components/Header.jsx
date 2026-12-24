@@ -28,10 +28,10 @@ export default function Header() {
   };
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 bg-(--ground) [view-transition-name:site-header] print:hidden">
-      <div className="mx-auto flex h-18 max-w-400 items-center gap-8 px-4 sm:px-8">
+    <header className="fixed inset-x-0 top-0 z-50 bg-(--ground) forest:text-white [view-transition-name:site-header] print:hidden">
+      <div className="mx-auto flex h-18 max-w-400 items-center gap-3 px-4 md:gap-8 sm:px-8">
         <Link viewTransition to="/" onClick={onLogoClick} className="shrink-0" aria-label="Legxcy home">
-          <img src="/logo.png" alt="" width={78} height={40} className="h-11 w-auto brightness-0 select-none" draggable={false} />
+          <img src="/logo.png" alt="" width={78} height={40} className="h-11 w-auto brightness-0 select-none forest:invert" draggable={false} />
         </Link>
 
         <nav aria-label="Bikes" className="hidden flex-1 items-center gap-7 font-semibold md:flex">
@@ -45,7 +45,7 @@ export default function Header() {
         <div className="ml-auto flex items-center gap-1 sm:gap-2">
           <Link viewTransition
             to="/category/all"
-            className="flex min-h-11 items-center px-2 font-semibold md:hidden"
+            className="flex min-h-11 items-center px-1 font-semibold whitespace-nowrap md:hidden"
           >
             All bikes
           </Link>
@@ -70,7 +70,7 @@ export default function Header() {
               >
                 <LuShoppingBag size={20} />
                 {count > 0 && (
-                  <span className="absolute top-0 right-0 grid min-w-5 place-items-center rounded-full bg-ink px-1 text-xs leading-5 font-bold text-white tabular">
+                  <span className="absolute top-0 right-0 grid min-w-5 place-items-center rounded-full bg-ink px-1 text-xs leading-5 font-bold text-white tabular forest:bg-white forest:text-ink">
                     {count}
                   </span>
                 )}

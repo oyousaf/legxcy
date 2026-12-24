@@ -5,7 +5,7 @@ export default function Loader({ label = "Loading", className = "min-h-[60vh]" }
         {[0, 1, 2, 3, 4].map((i) => (
           <span
             key={i}
-            className="w-3 animate-pulse rounded-t-xs bg-ink"
+            className="w-3 animate-pulse rounded-t-xs bg-ink forest:bg-white"
             style={{ height: `${16 + i * 9}px`, animationDelay: `${i * 120}ms` }}
           />
         ))}

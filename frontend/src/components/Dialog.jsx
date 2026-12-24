@@ -14,7 +14,8 @@ export default function Dialog({ title, onClose, children, width = "max-w-lg" })
   return (
     <dialog
       ref={ref}
-      onClose={onClose}
+      // Ignores the late close event from a StrictMode remount, when it's open again.
+      onClose={(e) => !e.currentTarget.open && onClose()}
       onClick={(e) => e.target === ref.current && onClose()}
       aria-labelledby="dialog-title"
       className={`m-auto w-[calc(100%-2rem)] ${width} rounded-2xl bg-white p-0 text-ink backdrop:bg-ink/70`}
