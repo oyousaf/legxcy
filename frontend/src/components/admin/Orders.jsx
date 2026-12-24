@@ -17,7 +17,7 @@ function useBikesById() {
 export function OrderList({ orders, onOpen }) {
   const bikes = useBikesById();
   return (
-    <ul className="divide-y divide-white/15 overflow-hidden rounded-2xl bg-ink">
+    <ul className="divide-y divide-bone/15 overflow-hidden rounded-2xl bg-panel">
       {orders.map((o) => (
         <li key={o.id}>
           <button
@@ -33,7 +33,7 @@ export function OrderList({ orders, onOpen }) {
                   {l.quantity > 1 && ` ×\u00a0${l.quantity}`}
                 </span>
               ))}
-              <span className="mt-0.5 block text-sm wrap-break-word text-white/80">
+              <span className="mt-0.5 block text-sm wrap-break-word text-bone/80">
                 {o.account?.label ?? "Deleted account"}, {formatDate(o.createdAt)}
               </span>
             </span>
@@ -63,14 +63,14 @@ export default function Orders({ data, onOpen }) {
       <div className="mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <div className="w-full sm:w-88">
           <label htmlFor="order-search" className="sr-only">Search orders</label>
-          <input id="order-search" type="search" placeholder="Bike, customer or order number" value={query} onChange={(e) => setQuery(e.target.value)} className={field} />
+          <input id="order-search" type="search" placeholder="Bike, customer or order number" value={query} onChange={(e) => setQuery(e.target.value)} className={`${field} bg-bone!`} />
         </div>
-        <p className="text-white/80" aria-live="polite">{list.length} {list.length === 1 ? "order" : "orders"}</p>
+        <p className="text-bone/80" aria-live="polite">{list.length} {list.length === 1 ? "order" : "orders"}</p>
       </div>
       {list.length ? (
         <OrderList orders={list} onOpen={onOpen} />
       ) : (
-        <p className="rounded-2xl bg-ink p-7 text-white/80">{data.orders.length ? "No orders match that." : "No orders yet."}</p>
+        <p className="rounded-2xl bg-panel p-7 text-bone/80">{data.orders.length ? "No orders match that." : "No orders yet."}</p>
       )}
     </>
   );

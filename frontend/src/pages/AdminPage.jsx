@@ -45,12 +45,12 @@ export default function AdminPage() {
   };
 
   return (
-    <section className="mx-auto max-w-400 px-4 pt-8 pb-20 text-white sm:px-8">
+    <section className="mx-auto max-w-400 px-4 pt-8 pb-20 text-bone sm:px-8">
       <Seo title="Dashboard" description="Legxcy admin dashboard." path="/secret-dashboard" noindex />
       <h1 className="display text-[clamp(3.75rem,9vw,8rem)]">Dashboard</h1>
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-4 sm:mt-8">
-        <div role="tablist" aria-label="Dashboard sections" className="flex max-w-full overflow-x-auto rounded-full bg-ink p-1 sm:gap-1">
+        <div role="tablist" aria-label="Dashboard sections" className="flex max-w-full overflow-x-auto rounded-full bg-panel p-1 sm:gap-1">
           {TABS.map((t, i) => (
             <button
               key={t.id}
@@ -64,14 +64,14 @@ export default function AdminPage() {
               onClick={() => select(t)}
               onKeyDown={(e) => onKeyDown(e, i)}
               className={`min-h-11 shrink-0 rounded-full px-3 focus-visible:-outline-offset-3 sm:px-5 font-semibold transition-colors ${
-                t === active ? "bg-white text-ink" : "hover:bg-white/15"
+                t === active ? "bg-bone text-ink" : "hover:bg-bone/15"
               }`}
             >
               {t.label}
             </button>
           ))}
         </div>
-        <button type="button" onClick={() => setAdding(true)} className={`${button.primary} bg-white! text-ink! hover:bg-starter!`}>
+        <button type="button" onClick={() => setAdding(true)} className={`${button.primary} bg-bone! text-ink! hover:bg-starter!`}>
           <LuPlus aria-hidden /> Add bike
         </button>
       </div>

@@ -23,7 +23,7 @@ export function FilterPills({ label, options, value, onChange }) {
           aria-pressed={value === o.key}
           onClick={() => onChange(o.key)}
           className={`min-h-11 rounded-full px-4 font-semibold transition-colors ${
-            value === o.key ? "bg-(--tile,white) text-ink" : "bg-ink hover:bg-white hover:text-ink"
+            value === o.key ? "bg-(--tile,var(--color-bone)) text-ink" : "bg-panel hover:bg-bone hover:text-ink"
           }`}
         >
           {o.label}

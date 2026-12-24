@@ -23,7 +23,7 @@ const columns = [
 
 export default function Footer() {
   return (
-    <footer className="relative z-10 overflow-hidden bg-ink text-white **:focus-visible:outline-white">
+    <footer className="relative z-10 overflow-hidden bg-ink text-white forest:text-bone **:focus-visible:outline-white">
       <div className="mx-auto grid max-w-400 grid-cols-2 gap-x-8 gap-y-12 px-4 pt-20 pb-12 sm:px-8 md:grid-cols-[2fr_1fr_1fr]">
         <div className="col-span-2 md:col-span-1">
           <p className="display text-[clamp(5rem,13vw,12rem)]">Ride quiet</p>

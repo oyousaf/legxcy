@@ -17,8 +17,11 @@
   --color-send: #25b8a3;
   --color-race: #5cb9ff;
 
-  /* The original brand green, kept for the dashboard. */
+  /* The original brand green and off-white, kept for the dashboard, with a panel
+     shade between forest and ink. Pure white on ink glares here. */
   --color-forest: #003632;
+  --color-bone: #ecebe4;
+  --color-panel: #002b27;
 
   --ease-snap: cubic-bezier(0.2, 0.9, 0.1, 1);
 
@@ -32,7 +35,7 @@
   }
 }
 
-/* Pages on the dark forest ground flip shared chrome (header, loader) to white. */
+/* Pages on the dark forest ground flip shared chrome (header, loader) to bone. */
 @custom-variant forest (html[data-ground="forest"] &);
 
 /* Registered as a colour so the whole page can fade between grounds. */
@@ -62,7 +65,7 @@
   html[data-ground="race"] { --ground: var(--color-race); }
   html[data-ground="forest"] {
     --ground: var(--color-forest);
-    --focus: #ffffff;
+    --focus: var(--color-bone);
   }
 
   dialog { --focus: var(--color-ink); }

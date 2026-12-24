@@ -49,10 +49,10 @@ export default function Overview({ data, onOpen, onTab }) {
     <div className="space-y-12 sm:space-y-16">
       <div className="grid gap-4 lg:grid-cols-12">
         <Revenue orders={data.orders} total={revenue} />
-        <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-white/15 lg:col-span-4 lg:grid-cols-1">
+        <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-bone/15 lg:col-span-4 lg:grid-cols-1">
           {figures.map(([k, v, tab]) => (
-            <div key={k} className="flex flex-col justify-end bg-ink p-5 first:col-span-2 sm:p-7 lg:first:col-span-1">
-              <dt className="font-semibold text-white/80">{k}</dt>
+            <div key={k} className="flex flex-col justify-end bg-panel p-5 first:col-span-2 sm:p-7 lg:first:col-span-1">
+              <dt className="font-semibold text-bone/80">{k}</dt>
               <dd className="mt-2 flex items-end justify-between gap-4">
                 <span className="display text-5xl tabular sm:text-6xl">{v}</span>
                 {tab && (
@@ -69,7 +69,7 @@ export default function Overview({ data, onOpen, onTab }) {
       <section aria-labelledby="orders-heading">
         <h2 id="orders-heading" className="display mb-5 text-5xl sm:text-6xl">Latest orders</h2>
         {data.orders.length === 0 ? (
-          <p className="rounded-2xl bg-ink p-7 text-white/80">No orders yet.</p>
+          <p className="rounded-2xl bg-panel p-7 text-bone/80">No orders yet.</p>
         ) : (
           <OrderList orders={data.orders.slice(0, SHOWN)} onOpen={onOpen} />
         )}
@@ -85,26 +85,26 @@ export default function Overview({ data, onOpen, onTab }) {
 
 function Revenue({ orders, total }) {
   const { unit, points } = useMemo(() => revenueOverTime(orders), [orders]);
-  const axisTick = { fill: "rgb(255 255 255 / 0.8)", fontSize: 13 };
+  const axisTick = { fill: "rgb(236 235 228 / 0.8)", fontSize: 13 };
 
   return (
-    <figure className="min-w-0 rounded-2xl bg-ink p-5 sm:p-7 lg:col-span-8">
+    <figure className="min-w-0 rounded-2xl bg-panel p-5 sm:p-7 lg:col-span-8">
       <figcaption>
-        <span className="font-semibold text-white/80">Revenue</span>
+        <span className="font-semibold text-bone/80">Revenue</span>
         <span className="display mt-2 block text-[clamp(4rem,9vw,7.5rem)] tabular">{formatPrice(total)}</span>
       </figcaption>
       {points.length === 0 ? (
-        <p className="py-16 text-white/80">Sales will chart here after the first order.</p>
+        <p className="py-16 text-bone/80">Sales will chart here after the first order.</p>
       ) : (
         <>
           <div className="mt-6 h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={points} margin={{ top: 8, right: 0, bottom: 0, left: 0 }}>
-                <CartesianGrid vertical={false} stroke="rgb(255 255 255 / 0.14)" />
+                <CartesianGrid vertical={false} stroke="rgb(236 235 228 / 0.14)" />
                 <XAxis dataKey="label" tickLine={false} axisLine={false} minTickGap={24} tick={axisTick} />
                 <YAxis tickLine={false} axisLine={false} width={64} tickFormatter={(v) => formatPrice(v)} tick={axisTick} />
                 <Tooltip
-                  cursor={{ fill: "rgb(255 255 255 / 0.1)" }}
+                  cursor={{ fill: "rgb(236 235 228 / 0.1)" }}
                   formatter={(v) => [formatPrice(v, { pence: true }), "Revenue"]}
                   contentStyle={{ background: "#ffffff", border: 0, borderRadius: 8, fontWeight: 600 }}
                   labelStyle={{ color: "var(--color-ink)" }}
@@ -118,14 +118,14 @@ function Revenue({ orders, total }) {
             <summary className="min-h-11 w-fit cursor-pointer content-center font-semibold">Show as table</summary>
             <table className="mt-2 w-full">
               <thead>
-                <tr className="border-b-2 border-white/40 text-left">
+                <tr className="border-b-2 border-bone/40 text-left">
                   <th scope="col" className="py-2 font-semibold">{unit === "month" ? "Month" : "Day"}</th>
                   <th scope="col" className="py-2 text-right font-semibold">Revenue</th>
                 </tr>
               </thead>
               <tbody>
                 {points.filter((p) => p.revenue > 0).map((p) => (
-                  <tr key={p.key} className="border-b border-white/15">
+                  <tr key={p.key} className="border-b border-bone/15">
                     <td className="py-2">{p.label}</td>
                     <td className="py-2 text-right tabular">{formatPrice(p.revenue, { pence: true })}</td>
                   </tr>

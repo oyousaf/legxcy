@@ -28,16 +28,16 @@ export default function Accounts({ data, onOpen }) {
       <div className="mb-5 flex flex-wrap items-center gap-x-6 gap-y-3">
         <div className="w-full sm:w-72">
           <label htmlFor="account-search" className="sr-only">Search accounts</label>
-          <input id="account-search" type="search" placeholder="Name or email" value={query} onChange={(e) => setQuery(e.target.value)} className={field} />
+          <input id="account-search" type="search" placeholder="Name or email" value={query} onChange={(e) => setQuery(e.target.value)} className={`${field} bg-bone!`} />
         </div>
         <FilterPills label="Show accounts" options={FILTERS} value={filter} onChange={setFilter} />
-        <p className="text-white/80 sm:ml-auto" aria-live="polite">{plural(list.length, "account")}</p>
+        <p className="text-bone/80 sm:ml-auto" aria-live="polite">{plural(list.length, "account")}</p>
       </div>
 
       {list.length === 0 ? (
-        <p className="rounded-2xl bg-ink p-7 text-white/80">No accounts match that.</p>
+        <p className="rounded-2xl bg-panel p-7 text-bone/80">No accounts match that.</p>
       ) : (
-        <ul className="divide-y divide-white/15 overflow-hidden rounded-2xl bg-ink">
+        <ul className="divide-y divide-bone/15 overflow-hidden rounded-2xl bg-panel">
           {list.map((a) => (
             <li key={a.id}>
               <button
@@ -48,9 +48,9 @@ export default function Accounts({ data, onOpen }) {
                 <span className="min-w-0">
                   <span className="block truncate text-lg font-semibold">
                     {a.label}
-                    {a.role === "admin" && <span className="ml-3 rounded-full bg-white px-2.5 py-0.5 text-sm text-ink">Admin</span>}
+                    {a.role === "admin" && <span className="ml-3 rounded-full bg-bone px-2.5 py-0.5 text-sm text-ink">Admin</span>}
                   </span>
-                  <span className="block truncate text-sm text-white/80">
+                  <span className="block truncate text-sm text-bone/80">
                     {a.name.trim() && a.email ? `${a.email}, joined ` : "Joined "}
                     {formatDate(a.createdAt)}
                   </span>
@@ -60,7 +60,7 @@ export default function Accounts({ data, onOpen }) {
                     </span>
                   )}
                 </span>
-                <span className="hidden lg:block">{a.orders.length ? plural(a.orders.length, "order") : <span className="text-white/80">No orders</span>}</span>
+                <span className="hidden lg:block">{a.orders.length ? plural(a.orders.length, "order") : <span className="text-bone/80">No orders</span>}</span>
                 <span className="hidden lg:block">{a.cart.length > 0 && `${plural(a.cart.length, "bike")} in cart`}</span>
                 <span className="text-right text-lg font-bold tabular">{a.spent > 0 && formatPrice(a.spent)}</span>
                 <LuChevronRight aria-hidden className="hidden transition-transform duration-200 ease-snap group-hover:translate-x-1 lg:block" />
