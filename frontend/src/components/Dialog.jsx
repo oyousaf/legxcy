@@ -21,7 +21,7 @@ export default function Dialog({ title, onClose, children, width = "max-w-lg" })
       className={`m-auto w-[calc(100%-2rem)] ${width} rounded-2xl bg-white p-0 text-ink backdrop:bg-ink/70`}
     >
       <div className="flex items-center justify-between px-6 pt-5">
-        <h2 id="dialog-title" className="display text-4xl">
+        <h2 id="dialog-title" className="display text-3xl sm:text-4xl">
           {title}
         </h2>
         <button type="button" onClick={onClose} className="-mr-2 grid size-11 place-items-center rounded-full hover:bg-ink hover:text-white" aria-label="Close">

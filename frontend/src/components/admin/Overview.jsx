@@ -1,14 +1,13 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Link } from "react-router";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { supabase } from "../../lib/supabase";
 import { formatPrice, parseBike, POWER_CLASSES, powerClass, sortBikes } from "../../lib/bike";
 import { useProductStore } from "../../stores/useProductStore";
 import BikeCutout from "../BikeCutout";
-import Loader from "../Loader";
+import { OrderList } from "./Orders";
 
 const DAY = 864e5;
-const fullDate = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const SHOWN = 5;
 const dayLabel = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 const monthLabel = new Intl.DateTimeFormat("en-GB", { month: "short", year: "2-digit", timeZone: "UTC" });
 
@@ -37,36 +36,13 @@ function revenueOverTime(orders) {
   return { unit: monthly ? "month" : "day", points };
 }
 
-const orderLines = (products) => (typeof products === "string" ? JSON.parse(products) : products) ?? [];
-
-export default function Overview() {
-  const [data, setData] = useState(null);
-  const [error, setError] = useState(null);
-
-  useEffect(() => {
-    (async () => {
-      const [people, orders] = await Promise.all([
-        supabase.from("profiles").select("id, name, role"),
-        supabase.from("orders").select("id, userId, totalAmount, createdAt, products").order("createdAt", { ascending: false }),
-      ]);
-      const failed = people.error ?? orders.error;
-      if (failed) return setError(failed.message);
-      setData({
-        names: new Map(people.data.map((p) => [p.id, p.name])),
-        customers: people.data.filter((p) => p.role !== "admin").length,
-        orders: orders.data.map((o) => ({ ...o, totalAmount: Number(o.totalAmount) || 0, lines: orderLines(o.products) })),
-      });
-    })();
-  }, []);
-
-  if (error) return <p role="alert" className="rounded-2xl bg-alarm p-5">Couldn&rsquo;t load the overview: {error}</p>;
-  if (!data) return <Loader className="min-h-80" label="Loading overview" />;
-
+export default function Overview({ data, onOpen, onTab }) {
   const revenue = data.orders.reduce((sum, o) => sum + o.totalAmount, 0);
+  const customers = data.accounts.filter((a) => a.role !== "admin").length;
   const figures = [
-    ["Orders", data.orders.length.toLocaleString("en-GB")],
+    ["Orders", data.orders.length.toLocaleString("en-GB"), "orders"],
     ["Average order", data.orders.length ? formatPrice(revenue / data.orders.length) : "None yet"],
-    ["Customers", data.customers.toLocaleString("en-GB")],
+    ["Customers", customers.toLocaleString("en-GB"), "accounts"],
   ];
 
   return (
@@ -74,16 +50,35 @@ export default function Overview() {
       <div className="grid gap-4 lg:grid-cols-12">
         <Revenue orders={data.orders} total={revenue} />
         <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-white/15 lg:col-span-4 lg:grid-cols-1">
-          {figures.map(([k, v]) => (
+          {figures.map(([k, v, tab]) => (
             <div key={k} className="flex flex-col justify-end bg-ink p-5 first:col-span-2 sm:p-7 lg:first:col-span-1">
               <dt className="font-semibold text-white/80">{k}</dt>
-              <dd className="display mt-2 text-5xl tabular sm:text-6xl">{v}</dd>
+              <dd className="mt-2 flex items-end justify-between gap-4">
+                <span className="display text-5xl tabular sm:text-6xl">{v}</span>
+                {tab && (
+                  <button type="button" onClick={() => onTab(tab)} className="-my-2.5 min-h-11 font-semibold underline decoration-2 underline-offset-4 hover:decoration-4">
+                    View<span className="sr-only"> {tab}</span>
+                  </button>
+                )}
+              </dd>
             </div>
           ))}
         </dl>
       </div>
       <LineUp />
-      <LatestOrders orders={data.orders} names={data.names} />
+      <section aria-labelledby="orders-heading">
+        <h2 id="orders-heading" className="display mb-5 text-5xl sm:text-6xl">Latest orders</h2>
+        {data.orders.length === 0 ? (
+          <p className="rounded-2xl bg-ink p-7 text-white/80">No orders yet.</p>
+        ) : (
+          <OrderList orders={data.orders.slice(0, SHOWN)} onOpen={onOpen} />
+        )}
+        {data.orders.length > SHOWN && (
+          <button type="button" onClick={() => onTab("orders")} className="mt-4 min-h-11 font-semibold underline decoration-2 underline-offset-4 hover:decoration-4">
+            View all {data.orders.length} orders
+          </button>
+        )}
+      </section>
     </div>
   );
 }
@@ -189,59 +184,6 @@ function LineUp() {
           </li>
         ))}
       </ul>
-    </section>
-  );
-}
-
-const SHOWN = 8;
-
-function LatestOrders({ orders, names }) {
-  const products = useProductStore((s) => s.products);
-  const [all, setAll] = useState(false);
-  const byId = useMemo(() => new Map(products.map((p) => [p.id, p])), [products]);
-  const list = all ? orders : orders.slice(0, SHOWN);
-
-  return (
-    <section aria-labelledby="orders-heading">
-      <h2 id="orders-heading" className="display text-5xl sm:text-6xl">Latest orders</h2>
-      {orders.length === 0 ? (
-        <p className="mt-5 rounded-2xl bg-ink p-7 text-white/80">No orders yet.</p>
-      ) : (
-        <ul className="mt-5 divide-y divide-white/15 rounded-2xl bg-ink px-4 sm:px-7">
-          {list.map((o) => {
-            const lead = byId.get(o.lines[0]?.id);
-            return (
-              <li key={o.id} className="grid grid-cols-[4.5rem_1fr_auto] items-center gap-4 py-4 sm:grid-cols-[6rem_1fr_auto] sm:gap-6">
-                <div data-power={powerClass(parseBike(lead?.name).kw).key} className={`aspect-4/3 rounded-lg p-1.5 ${lead ? "bg-(--tile)" : "bg-white/15"}`}>
-                  <BikeCutout src={lead?.image} className="size-full" />
-                </div>
-                <div className="min-w-0">
-                  <ul className="font-semibold">
-                    {o.lines.map((l, i) => {
-                      const bike = byId.get(l.id);
-                      return (
-                        <li key={`${l.id}-${i}`}>
-                          {bike ? parseBike(bike.name).model : "Bike no longer listed"}
-                          {l.quantity > 1 && ` ×\u00a0${l.quantity}`}
-                        </li>
-                      );
-                    })}
-                  </ul>
-                  <p className="mt-0.5 text-sm text-white/80">
-                    {names.get(o.userId)?.trim() || "Unknown customer"}, {fullDate.format(new Date(o.createdAt))}
-                  </p>
-                </div>
-                <p className="text-lg font-bold tabular">{formatPrice(o.totalAmount)}</p>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-      {!all && orders.length > SHOWN && (
-        <button type="button" onClick={() => setAll(true)} className="mt-4 min-h-11 font-semibold underline decoration-2 underline-offset-4 hover:decoration-4">
-          Show all {orders.length} orders
-        </button>
-      )}
     </section>
   );
 }

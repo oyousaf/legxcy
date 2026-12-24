@@ -4,11 +4,11 @@ import { LuPencil, LuTrash2, LuStar } from "react-icons/lu";
 import { batteryText, DRIVES, formatPrice, parseBike, POWER_CLASSES, powerClass, sortBikes } from "../../lib/bike";
 import { button, field } from "../../lib/ui";
 import { useProductStore } from "../../stores/useProductStore";
-import BikeCutout from "../BikeCutout";
 import Dialog from "../Dialog";
 import BikeForm from "./BikeForm";
+import { FilterPills, Thumb } from "./parts";
 
-const FILTERS = [{ key: null, label: "All" }, ...POWER_CLASSES];
+const FILTERS = [{ key: null, label: "All" }, ...POWER_CLASSES.map(({ key, label }) => ({ key, label, power: key }))];
 const iconButton = "grid size-11 place-items-center rounded-full transition-colors hover:bg-white hover:text-ink";
 
 export default function ProductManager() {
@@ -39,22 +39,7 @@ export default function ProductManager() {
           <label htmlFor="admin-search" className="sr-only">Search bikes</label>
           <input id="admin-search" type="search" placeholder="Search bikes" value={query} onChange={(e) => setQuery(e.target.value)} className={field} />
         </div>
-        <div role="group" aria-label="Power class" className="flex flex-wrap gap-2">
-          {FILTERS.map((c) => (
-            <button
-              key={c.label}
-              type="button"
-              data-power={c.key ?? undefined}
-              aria-pressed={filter === c.key}
-              onClick={() => setFilter(c.key)}
-              className={`min-h-11 rounded-full px-4 font-semibold transition-colors ${
-                filter === c.key ? "bg-(--tile,white) text-ink" : "bg-ink hover:bg-white hover:text-ink"
-              }`}
-            >
-              {c.label}
-            </button>
-          ))}
-        </div>
+        <FilterPills label="Power class" options={FILTERS} value={filter} onChange={setFilter} />
         <p className="text-white/80 sm:ml-auto" aria-live="polite">{list.length} {list.length === 1 ? "bike" : "bikes"}</p>
       </div>
 
@@ -64,9 +49,7 @@ export default function ProductManager() {
         <ul className="mt-5 divide-y divide-white/15 rounded-2xl bg-ink px-4 sm:px-7">
           {list.map((p) => (
             <li key={p.id} className="grid grid-cols-[4.5rem_1fr] items-center gap-x-4 gap-y-2 py-4 sm:grid-cols-[6rem_1fr_auto] sm:gap-x-6 lg:grid-cols-[6rem_2fr_1fr_1fr_6rem_auto]">
-              <div data-power={powerClass(p.spec.kw).key} className="aspect-4/3 rounded-lg bg-(--tile) p-1.5">
-                <BikeCutout src={p.image} className="size-full" />
-              </div>
+              <Thumb bike={p} />
               <div className="min-w-0">
                 <p className="text-lg font-semibold">{p.spec.model}</p>
                 <p className="text-sm text-white/80 tabular lg:hidden">
